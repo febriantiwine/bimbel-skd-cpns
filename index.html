@@ -97,11 +97,10 @@ nav a:hover { color:var(--gold); }
   overflow:hidden;
 }
 
-.hero-content {
-  max-width:760px;
-  position:relative;
-  z-index:1;
-}
+.hero-content { max-width:650px; position:relative; z-index:2; }
+.hero-visual { position:absolute; right:2%; top:50%; transform:translateY(-50%); width:min(43%,520px); z-index:1; }
+.hero-visual img { display:block; width:100%; height:auto; filter:drop-shadow(0 22px 35px rgba(0,0,0,.2)); }
+@media(max-width:850px) { .hero-visual { opacity:.22; right:-10%; width:65%; } .hero-content { max-width:720px; } }
 
 .eyebrow {
   display:inline-block;
@@ -402,7 +401,7 @@ footer {
 
 @media(max-width:600px) {
   .nav { flex-wrap:wrap; }
-  nav { width:100%; justify-content:space-between; }
+  nav { width:100%; justify-content:space-between; flex-wrap:wrap; gap:10px 14px; }
   nav a { font-size:11px; }
   .nav-button { display:none; }
   .hero { padding:75px 0; }
@@ -421,9 +420,10 @@ footer {
     <nav>
       <a href="#beranda">Beranda</a>
       <a href="#program">Program</a>
-      <a href="#keunggulan">Keunggulan</a>
+      <a href="#keunggulan">Fasilitas</a>
+      <a href="checkout.html">Checkout</a>
     </nav>
-    <a href="#program" class="nav-button">Pilih Program</a>
+    <a href="checkout.html" class="nav-button">Daftar Sekarang</a>
   </div>
 </header>
 
@@ -431,6 +431,7 @@ footer {
 
 <section class="hero" id="beranda">
   <div class="container">
+    <div class="hero-visual" aria-hidden="true"><img src="assets/hero-skd.webp" alt=""></div>
     <div class="hero-content">
       <div class="eyebrow">PLATFORM PEMBELAJARAN SKD CPNS</div>
       <h1>Persiapan Lebih Terarah,<br><span>Raih Peluang Menjadi ASN.</span></h1>
@@ -512,8 +513,8 @@ footer {
           diri menghadapi seleksi SKD CPNS.
         </p>
         <div class="price">
-          Segera Hadir
-          <small>Informasi harga akan tersedia</small>
+          Rp200.000
+          <small>Paket lengkap Bundling Premium</small>
         </div>
         <ul class="features-list">
           <li><span class="check">✓</span> Seluruh kelas Zoom TIU, TWK, TKP</li>
@@ -523,7 +524,7 @@ footer {
           <li><span class="check">✓</span> Paket Try Out</li>
           <li><span class="check">✓</span> Battle antarpeserta</li>
         </ul>
-        <a href="mailto:admin@bimbel-skd-cpns.com?subject=Informasi%20Bundling%20Premium" class="product-button">Informasi Program</a>
+        <a href="checkout.html" class="product-button">Daftar &amp; Bayar Sekarang</a>
       </article>
 
     </div>
@@ -565,7 +566,7 @@ footer {
   <div class="container">
     <h2>Mulai Persiapan SKD CPNS Sekarang</h2>
     <p>Pilih program yang sesuai dengan kebutuhan belajarmu.</p>
-    <a href="#program" class="btn-primary">Lihat Pilihan Program →</a>
+    <a href="checkout.html" class="btn-primary">Daftar Bundling Premium →</a>
   </div>
 </section>
 
@@ -575,6 +576,7 @@ footer {
   <div class="container">
     © 2026 Premium SKD CPNS. Seluruh Hak Dilindungi.
     <br>Platform Persiapan Seleksi Kompetensi Dasar CPNS.
+    <br><a href="admin.html" style="color:#aebbd0;text-decoration:none;display:inline-block;margin-top:12px">Area Admin</a>
   </div>
 </footer>
 

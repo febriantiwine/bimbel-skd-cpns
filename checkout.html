@@ -21,13 +21,10 @@ body {
   font-family: 'DM Sans', sans-serif;
 }
 
-header {
-  background: #101d38;
-  color: white;
-  padding: 22px 7%;
-  font-weight: 800;
-  letter-spacing: .5px;
-}
+header { background:#101d38; color:white; padding:18px 7%; font-weight:800; letter-spacing:.5px; }
+.header-inner { max-width:1160px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.header-inner a { color:#f0cd88; text-decoration:none; font-size:13px; font-weight:700; }
+.header-inner a:hover { color:white; }
 
 header span {
   color: #e6bd68;
@@ -216,9 +213,10 @@ footer {
 
 <body>
 
-<header>
-  PREMIUM <span>SKD CPNS</span>
-</header>
+<header><div class="header-inner">
+  <a href="index.html" style="color:white;font-size:17px">PREMIUM <span>SKD CPNS</span></a>
+  <a href="index.html">← Kembali ke Beranda</a>
+</div></header>
 
 <main>
 
@@ -359,7 +357,7 @@ footer {
 </main>
 
 <footer>
-© 2026 Premium SKD CPNS. Seluruh Hak Dilindungi.
+© 2026 Premium SKD CPNS. Seluruh Hak Dilindungi. · <a href="index.html" style="color:#e6bd68;text-decoration:none">Beranda</a>
 </footer>
 
 <script>
