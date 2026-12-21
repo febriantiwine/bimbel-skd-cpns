@@ -1,0 +1,617 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium SKD CPNS | Persiapan Seleksi CPNS</title>
+<meta name="description" content="Platform bimbingan belajar SKD CPNS dengan kelas Zoom, try out CAT, materi, dan pendampingan belajar.">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy:#101d38;
+  --blue:#193b70;
+  --gold:#d9ad59;
+  --cream:#faf8f2;
+  --text:#202b40;
+  --muted:#718096;
+  --white:#fff;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--text);
+  line-height:1.6;
+}
+
+.container {
+  width:min(1160px,90%);
+  margin:auto;
+}
+
+header {
+  background:rgba(16,29,56,.97);
+  color:white;
+  padding:18px 0;
+  position:sticky;
+  top:0;
+  z-index:10;
+  box-shadow:0 4px 20px rgba(0,0,0,.1);
+}
+
+.nav {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+
+.brand {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:800;
+  font-size:19px;
+  letter-spacing:.5px;
+}
+
+.brand span { color:var(--gold); }
+
+nav {
+  display:flex;
+  gap:27px;
+  align-items:center;
+}
+
+nav a {
+  color:#e3e9f4;
+  text-decoration:none;
+  font-size:13px;
+  font-weight:600;
+}
+
+nav a:hover { color:var(--gold); }
+
+.nav-button {
+  background:var(--gold);
+  color:var(--navy);
+  padding:10px 18px;
+  border-radius:7px;
+  text-decoration:none;
+  font-size:13px;
+  font-weight:800;
+}
+
+.hero {
+  background:
+    radial-gradient(circle at 85% 20%,rgba(217,173,89,.17),transparent 27%),
+    linear-gradient(125deg,#101d38,#1d4075);
+  color:white;
+  padding:100px 0 105px;
+  position:relative;
+  overflow:hidden;
+}
+
+.hero-content { max-width:650px; position:relative; z-index:2; }
+.hero-visual {
+  position:absolute;
+  right:-2%;
+  top:0;
+  bottom:0;
+  width:min(62%,760px);
+  z-index:1;
+  display:flex;
+  align-items:center;
+  pointer-events:none;
+  overflow:hidden;
+  -webkit-mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,.18) 12%, #000 31%);
+  mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,.18) 12%, #000 31%);
+}
+.hero-visual img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center center;
+  filter:drop-shadow(0 18px 28px rgba(0,0,0,.12));
+}
+@media(max-width:850px) {
+  .hero { padding:75px 0 300px; }
+  .hero-visual {
+    width:100%;
+    height:390px;
+    top:auto;
+    bottom:0;
+    right:0;
+    opacity:.95;
+    -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 24%);
+    mask-image:linear-gradient(to bottom, transparent 0%, #000 24%);
+  }
+  .hero-content { max-width:720px; }
+}
+
+.eyebrow {
+  display:inline-block;
+  border:1px solid rgba(217,173,89,.55);
+  color:#f0cd88;
+  border-radius:30px;
+  padding:7px 15px;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1px;
+  margin-bottom:25px;
+}
+
+.hero h1 {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:clamp(36px,5.5vw,62px);
+  line-height:1.16;
+  letter-spacing:-1.8px;
+  margin-bottom:22px;
+}
+
+.hero h1 span { color:#e6bd70; }
+
+.hero p {
+  max-width:620px;
+  color:#d4deee;
+  font-size:16px;
+  line-height:1.9;
+}
+
+.hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-top:32px;
+}
+
+.btn-primary,.btn-outline {
+  display:inline-block;
+  padding:14px 23px;
+  border-radius:8px;
+  text-decoration:none;
+  font-weight:800;
+  font-size:14px;
+  transition:.2s;
+}
+
+.btn-primary {
+  background:var(--gold);
+  color:var(--navy);
+}
+
+.btn-outline {
+  border:1px solid rgba(255,255,255,.4);
+  color:white;
+}
+
+.btn-primary:hover,.btn-outline:hover {
+  transform:translateY(-3px);
+}
+
+.hero-note {
+  margin-top:38px;
+  color:#b9c7dc;
+  font-size:12px;
+}
+
+.section {
+  padding:82px 0;
+}
+
+.section-heading {
+  text-align:center;
+  max-width:690px;
+  margin:0 auto 45px;
+}
+
+.section-heading .small-title {
+  color:#a77a2f;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  font-size:11px;
+  font-weight:800;
+  margin-bottom:12px;
+}
+
+.section-heading h2 {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--navy);
+  font-size:clamp(27px,4vw,38px);
+  line-height:1.3;
+  margin-bottom:13px;
+}
+
+.section-heading p {
+  color:var(--muted);
+  font-size:14px;
+}
+
+.products {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px;
+  align-items:stretch;
+}
+
+.product-card {
+  background:white;
+  border:1px solid #e8e9ed;
+  border-radius:15px;
+  padding:30px 25px;
+  box-shadow:0 8px 30px rgba(22,37,65,.045);
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  transition:.25s;
+}
+
+.product-card:hover {
+  transform:translateY(-6px);
+  box-shadow:0 18px 40px rgba(22,37,65,.1);
+}
+
+.product-card.featured {
+  border:2px solid var(--gold);
+  background:linear-gradient(180deg,#fffdf8,#fff);
+}
+
+.popular {
+  position:absolute;
+  top:-13px;
+  right:20px;
+  background:var(--gold);
+  color:var(--navy);
+  border-radius:30px;
+  padding:5px 13px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.5px;
+}
+
+.product-label {
+  color:#a77a2f;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  margin-bottom:13px;
+}
+
+.product-card h3 {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--navy);
+  font-size:22px;
+  margin-bottom:10px;
+}
+
+.product-desc {
+  color:var(--muted);
+  font-size:13px;
+  min-height:65px;
+}
+
+.price {
+  color:var(--navy);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:23px;
+  font-weight:800;
+  margin:20px 0 22px;
+}
+
+.price small {
+  display:block;
+  color:#8a94a5;
+  font-family:'DM Sans',sans-serif;
+  font-size:11px;
+  font-weight:500;
+}
+
+.features-list {
+  list-style:none;
+  border-top:1px solid #edf0f4;
+  padding-top:20px;
+  margin-bottom:25px;
+  flex:1;
+}
+
+.features-list li {
+  font-size:13px;
+  color:#566277;
+  margin:12px 0;
+  display:flex;
+  gap:9px;
+}
+
+.check {
+  color:#b28a43;
+  font-weight:800;
+}
+
+.product-button {
+  display:block;
+  text-align:center;
+  padding:13px;
+  border:1px solid #d7dce5;
+  border-radius:8px;
+  text-decoration:none;
+  color:var(--navy);
+  font-size:13px;
+  font-weight:800;
+  transition:.2s;
+}
+
+.featured .product-button {
+  background:var(--navy);
+  color:white;
+  border-color:var(--navy);
+}
+
+.product-button:hover {
+  background:var(--gold);
+  color:var(--navy);
+  border-color:var(--gold);
+}
+
+.benefits {
+  background:#f0f2f6;
+}
+
+.benefit-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px;
+}
+
+.benefit {
+  padding:27px;
+  background:white;
+  border-radius:12px;
+  border:1px solid #e8eaf0;
+}
+
+.benefit-icon {
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  background:#f6eedc;
+  border-radius:10px;
+  font-size:20px;
+  margin-bottom:17px;
+}
+
+.benefit h3 {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--navy);
+  font-size:16px;
+  margin-bottom:8px;
+}
+
+.benefit p {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.cta {
+  background:var(--navy);
+  color:white;
+  text-align:center;
+  padding:65px 20px;
+}
+
+.cta h2 {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:30px;
+  margin-bottom:12px;
+}
+
+.cta p {
+  color:#c7d2e3;
+  font-size:14px;
+  margin-bottom:25px;
+}
+
+footer {
+  background:#0b1428;
+  color:#aebbd0;
+  padding:28px 0;
+  font-size:12px;
+  text-align:center;
+}
+
+@media(max-width:850px) {
+  .products { grid-template-columns:1fr 1fr; }
+  .benefit-grid { grid-template-columns:1fr 1fr; }
+  nav { gap:13px; }
+}
+
+@media(max-width:600px) {
+  .nav { flex-wrap:wrap; }
+  nav { width:100%; justify-content:space-between; flex-wrap:wrap; gap:10px 14px; }
+  nav a { font-size:11px; }
+  .nav-button { display:none; }
+  .hero { padding:75px 0; }
+  .products,.benefit-grid { grid-template-columns:1fr; }
+  .product-desc { min-height:0; }
+  .section { padding:65px 0; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="brand">PREMIUM <span>SKD CPNS</span></div>
+    <nav>
+      <a href="#beranda">Beranda</a>
+      <a href="#program">Program</a>
+      <a href="#keunggulan">Fasilitas</a>
+      <a href="checkout.html">Checkout</a>
+    </nav>
+    <a href="checkout.html" class="nav-button">Daftar Sekarang</a>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" id="beranda">
+  <div class="container">
+    <div class="hero-visual" aria-hidden="true"><img src="assets/hero-skd.webp" alt=""></div>
+    <div class="hero-content">
+      <div class="eyebrow">PLATFORM PEMBELAJARAN SKD CPNS</div>
+      <h1>Persiapan Lebih Terarah,<br><span>Raih Peluang Menjadi ASN.</span></h1>
+      <p>
+        Belajar lebih terstruktur untuk menghadapi Seleksi Kompetensi
+        Dasar CPNS. Perkuat pemahaman, latih kemampuan, dan ukur
+        perkembangan melalui program pembelajaran yang tepat.
+      </p>
+      <div class="hero-actions">
+        <a href="#program" class="btn-primary">Jelajahi Program →</a>
+        <a href="#keunggulan" class="btn-outline">Kenali Fasilitas</a>
+      </div>
+      <div class="hero-note">
+        TIU · TWK · TKP &nbsp; | &nbsp; PEMBELAJARAN TERARAH &nbsp; | &nbsp; SIMULASI CAT
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="program">
+  <div class="container">
+    <div class="section-heading">
+      <div class="small-title">PILIH KEBUTUHAN BELAJARMU</div>
+      <h2>Satu Tujuan, Tiga Pilihan Program</h2>
+      <p>
+        Pilih program sesuai kebutuhan persiapan SKD CPNS.
+        Setiap program memiliki fasilitas dan hak akses masing-masing.
+      </p>
+    </div>
+
+    <div class="products">
+
+      <article class="product-card">
+        <div class="product-label">Program Pembelajaran</div>
+        <h3>Kelas Zoom SKD</h3>
+        <p class="product-desc">
+          Belajar langsung bersama pengajar melalui kelas online
+          yang membahas materi SKD CPNS.
+        </p>
+        <div class="price">
+          Segera Hadir
+          <small>Informasi harga akan tersedia</small>
+        </div>
+        <ul class="features-list">
+          <li><span class="check">✓</span> Kelas Zoom TIU</li>
+          <li><span class="check">✓</span> Kelas Zoom TWK</li>
+          <li><span class="check">✓</span> Kelas Zoom TKP</li>
+          <li><span class="check">✓</span> Pembelajaran bersama pengajar</li>
+        </ul>
+        <a href="mailto:admin@bimbel-skd-cpns.com?subject=Informasi%20Kelas%20Zoom" class="product-button">Informasi Program</a>
+      </article>
+
+      <article class="product-card">
+        <div class="product-label">Program Simulasi</div>
+        <h3>Paket Try Out</h3>
+        <p class="product-desc">
+          Latih kemampuan dan biasakan diri dengan simulasi
+          pengerjaan soal SKD CPNS.
+        </p>
+        <div class="price">
+          Segera Hadir
+          <small>Informasi harga akan tersedia</small>
+        </div>
+        <ul class="features-list">
+          <li><span class="check">✓</span> Paket simulasi CAT SKD</li>
+          <li><span class="check">✓</span> Latihan soal TIU, TWK, TKP</li>
+          <li><span class="check">✓</span> Pengukuran hasil latihan</li>
+          <li><span class="check">✓</span> Evaluasi kemampuan</li>
+        </ul>
+        <a href="mailto:admin@bimbel-skd-cpns.com?subject=Informasi%20Paket%20Try%20Out" class="product-button">Informasi Program</a>
+      </article>
+
+      <article class="product-card featured">
+        <div class="popular">PAKET TERLENGKAP</div>
+        <div class="product-label">Program Unggulan</div>
+        <h3>Bundling Premium</h3>
+        <p class="product-desc">
+          Program pembelajaran menyeluruh untuk mempersiapkan
+          diri menghadapi seleksi SKD CPNS.
+        </p>
+        <div class="price">
+          Rp200.000
+          <small>Paket lengkap Bundling Premium</small>
+        </div>
+        <ul class="features-list">
+          <li><span class="check">✓</span> Seluruh kelas Zoom TIU, TWK, TKP</li>
+          <li><span class="check">✓</span> Materi pembelajaran</li>
+          <li><span class="check">✓</span> Pembahasan soal</li>
+          <li><span class="check">✓</span> Pendampingan belajar</li>
+          <li><span class="check">✓</span> Paket Try Out</li>
+          <li><span class="check">✓</span> Battle antarpeserta</li>
+        </ul>
+        <a href="checkout.html" class="product-button">Daftar &amp; Bayar Sekarang</a>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="section benefits" id="keunggulan">
+  <div class="container">
+    <div class="section-heading">
+      <div class="small-title">PENGALAMAN BELAJAR</div>
+      <h2>Belajar Bukan Sekadar Mengerjakan Soal</h2>
+      <p>
+        Persiapan yang baik membutuhkan pemahaman,
+        latihan konsisten, dan evaluasi perkembangan.
+      </p>
+    </div>
+
+    <div class="benefit-grid">
+      <div class="benefit">
+        <div class="benefit-icon">📚</div>
+        <h3>Materi Terarah</h3>
+        <p>Pelajari materi TIU, TWK, dan TKP secara lebih sistematis.</p>
+      </div>
+      <div class="benefit">
+        <div class="benefit-icon">🎯</div>
+        <h3>Latihan Terukur</h3>
+        <p>Gunakan simulasi dan evaluasi untuk mengenali kemampuan diri.</p>
+      </div>
+      <div class="benefit">
+        <div class="benefit-icon">👨‍🏫</div>
+        <h3>Pendampingan</h3>
+        <p>Dapatkan arahan belajar untuk menjaga proses persiapan tetap terstruktur.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <h2>Mulai Persiapan SKD CPNS Sekarang</h2>
+    <p>Pilih program yang sesuai dengan kebutuhan belajarmu.</p>
+    <a href="checkout.html" class="btn-primary">Daftar Bundling Premium →</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    © 2026 Premium SKD CPNS. Seluruh Hak Dilindungi.
+    <br>Platform Persiapan Seleksi Kompetensi Dasar CPNS.
+    <br><a href="admin.html" style="color:#aebbd0;text-decoration:none;display:inline-block;margin-top:12px">Area Admin</a>
+  </div>
+</footer>
+
+</body>
+</html>
