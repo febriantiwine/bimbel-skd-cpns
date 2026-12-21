@@ -61,6 +61,18 @@ async function updatePayment(id, status, button) {
       if (error) {
   let detail = error.message;
 
+  if (error.context) {
+    try {
+      const responseText = await error.context.text();
+      detail += " | Detail server: " + responseText;
+    } catch (e) {
+      detail += " | Respons server tidak dapat dibaca.";
+    }
+  }
+
+  throw new Error(detail);
+}
+
   try {
     const response = await error.context.json();
     detail += " | " + JSON.stringify(response);
