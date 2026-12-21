@@ -58,8 +58,16 @@ async function updatePayment(id, status, button) {
 
   try {
     if (status === "paid") {
-      const { data, error } = await db.functions.invoke(
-        "dynamic-handler",
+      if (error) {
+  let detail = error.message;
+
+  try {
+    const response = await error.context.json();
+    detail += " | " + JSON.stringify(response);
+  } catch (e) {}
+
+  throw new Error(detail);
+}
         {
           body: { order_id: id }
         }
