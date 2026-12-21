@@ -459,10 +459,20 @@ form.addEventListener("submit", async function(e) {
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || "Pendaftaran belum berhasil."
-      );
-    }
+  const detail = result.detail
+    ? "\nDetail: " + result.detail
+    : "";
+
+  const code = result.code
+    ? "\nKode: " + result.code
+    : "";
+
+  throw new Error(
+    (result.message || "Pendaftaran belum berhasil.") +
+    detail +
+    code
+  );
+}
 
     tampilkanStatus(
       "Pendaftaran berhasil dikirim. Nomor pesanan: " +
