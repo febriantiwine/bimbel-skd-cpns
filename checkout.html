@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout Bundling Premium | SKD CPNS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:#f5f6fa;
+  color:#17233b;
+}
+
+header{
+  background:#101d38;
+  padding:20px 7%;
+  color:white;
+}
+
+.logo{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:800;
+  font-size:19px;
+}
+
+.logo span{color:#dfb65e}
+
+.container{
+  width:min(1050px,90%);
+  margin:45px auto;
+}
+
+.heading{margin-bottom:30px}
+
+.heading small{
+  color:#a47b32;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+.heading h1{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:32px;
+  margin:10px 0;
+}
+
+.heading p{color:#718096;font-size:14px}
+
+.checkout{
+  display:grid;
+  grid-template-columns:1.35fr .85fr;
+  gap:25px;
+  align-items:start;
+}
+
+.card{
+  background:white;
+  border:1px solid #e7eaf0;
+  border-radius:15px;
+  padding:28px;
+  box-shadow:0 8px 25px rgba(20,35,60,.04);
+}
+
+.card h2{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:19px;
+  margin-bottom:22px;
+}
+
+.field{margin-bottom:18px}
+
+label{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:8px;
+}
+
+input{
+  width:100%;
+  padding:13px 14px;
+  border:1px solid #dce1e9;
+  border-radius:8px;
+  font-size:14px;
+  outline:none;
+}
+
+input:focus{
+  border-color:#b58b42;
+  box-shadow:0 0 0 3px rgba(217,173,89,.12);
+}
+
+.hint{
+  font-size:11px;
+  color:#8490a1;
+  margin-top:6px;
+}
+
+.summary{
+  background:#fffdf8;
+  border:1px solid #eadcbf;
+  border-radius:12px;
+  padding:20px;
+}
+
+.tag{
+  display:inline-block;
+  background:#f4ead3;
+  color:#8b672a;
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:800;
+  margin-bottom:12px;
+}
+
+.summary h3{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:20px;
+  margin-bottom:8px;
+}
+
+.summary p{
+  color:#718096;
+  font-size:12px;
+  line-height:1.7;
+}
+
+ul{
+  list-style:none;
+  margin:20px 0;
+}
+
+li{
+  font-size:13px;
+  margin:12px 0;
+  color:#48566d;
+}
+
+li span{color:#b58b42;font-weight:800;margin-right:8px}
+
+.price{
+  border-top:1px solid #eadfc9;
+  padding-top:18px;
+  margin-top:18px;
+}
+
+.price small{
+  color:#7d8797;
+  display:block;
+  font-size:11px;
+}
+
+.price strong{
+  display:block;
+  font-size:21px;
+  color:#17233b;
+  margin-top:5px;
+}
+
+.submit{
+  width:100%;
+  border:0;
+  background:#101d38;
+  color:white;
+  padding:15px;
+  border-radius:8px;
+  font-weight:800;
+  font-size:14px;
+  cursor:pointer;
+  margin-top:18px;
+}
+
+.submit:hover{background:#244778}
+
+.notice{
+  background:#f2f5fa;
+  padding:14px;
+  border-radius:8px;
+  color:#68758a;
+  font-size:11px;
+  line-height:1.7;
+  margin-top:15px;
+}
+
+.back{
+  display:inline-block;
+  color:#718096;
+  text-decoration:none;
+  font-size:13px;
+  margin-bottom:20px;
+}
+
+footer{
+  background:#101d38;
+  color:#b9c6d9;
+  padding:25px;
+  text-align:center;
+  font-size:12px;
+  margin-top:70px;
+}
+
+@media(max-width:750px){
+  .checkout{grid-template-columns:1fr}
+  .heading h1{font-size:26px}
+  .container{margin:30px auto}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PREMIUM <span>SKD CPNS</span></div>
+</header>
+
+<main class="container">
+
+<a href="index.html#program" class="back">← Kembali ke pilihan program</a>
+
+<div class="heading">
+  <small>PEMESANAN PROGRAM</small>
+  <h1>Checkout Bundling Premium</h1>
+  <p>Lengkapi data peserta dengan benar untuk melanjutkan pendaftaran.</p>
+</div>
+
+<div class="checkout">
+
+  <section class="card">
+    <h2>Data Peserta</h2>
+
+    <form id="checkoutForm">
+
+      <div class="field">
+        <label for="nama">Nama lengkap</label>
+        <input id="nama" name="nama" type="text"
+          placeholder="Masukkan nama lengkap" required>
+      </div>
+
+      <div class="field">
+        <label for="email">Email aktif</label>
+        <input id="email" name="email" type="email"
+          placeholder="nama@email.com" required>
+      </div>
+
+      <div class="field">
+        <label for="whatsapp">Nomor WhatsApp</label>
+        <input id="whatsapp" name="whatsapp" type="tel"
+          placeholder="08xxxxxxxxxx" required>
+      </div>
+
+      <div class="field">
+        <label for="google">Email Google / Gmail</label>
+        <input id="google" name="google" type="email"
+          placeholder="email@gmail.com" required>
+        <p class="hint">
+          Gunakan email Google yang akan dipakai untuk meminta akses materi.
+        </p>
+      </div>
+
+      <button class="submit" type="submit">
+        Lanjutkan Pendaftaran →
+      </button>
+
+      <div class="notice">
+        Data digunakan untuk administrasi peserta dan pemberian akses
+        program. Pembayaran belum dilakukan pada tahap ini.
+      </div>
+
+    </form>
+  </section>
+
+  <aside class="card">
+    <h2>Ringkasan Pesanan</h2>
+
+    <div class="summary">
+      <div class="tag">PAKET TERLENGKAP</div>
+      <h3>Bundling Premium SKD CPNS</h3>
+      <p>
+        Program pembelajaran lengkap untuk persiapan
+        Seleksi Kompetensi Dasar CPNS.
+      </p>
+
+      <ul>
+        <li><span>✓</span> Kelas Zoom TIU, TWK, TKP</li>
+        <li><span>✓</span> Materi pembelajaran</li>
+        <li><span>✓</span> Pembahasan soal</li>
+        <li><span>✓</span> Pendampingan belajar</li>
+        <li><span>✓</span> Paket Try Out</li>
+        <li><span>✓</span> Battle antarpeserta</li>
+      </ul>
+
+      <div class="price">
+        <small>Total pembayaran</small>
+        <strong>Harga akan ditentukan</strong>
+        <small>Harga final akan ditampilkan sebelum pembayaran.</small>
+      </div>
+    </div>
+  </aside>
+
+</div>
+</main>
+
+<footer>
+  © 2026 Premium SKD CPNS. Seluruh Hak Dilindungi.
+</footer>
+
+<script>
+document.getElementById("checkoutForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const nama=document.getElementById("nama").value.trim();
+  const email=document.getElementById("email").value.trim();
+  const whatsapp=document.getElementById("whatsapp").value.trim();
+  const google=document.getElementById("google").value.trim();
+
+  if(!nama || !email || !whatsapp || !google){
+    alert("Mohon lengkapi seluruh data peserta.");
+    return;
+  }
+
+  if(!google.toLowerCase().endsWith("@gmail.com")){
+    alert("Mohon gunakan alamat Gmail untuk akses materi.");
+    return;
+  }
+
+  alert("Data sudah lengkap. Sistem penyimpanan dan pembayaran akan diaktifkan pada tahap integrasi berikutnya.");
+});
+</script>
+
+</body>
+</html>
