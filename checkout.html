@@ -4,75 +4,318 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d38">
 <title>Checkout Bundling Premium SKD CPNS</title>
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-*{box-sizing:border-box}
-body{margin:0;background:#f4f6fa;color:#17233b;font-family:'DM Sans',sans-serif}
-header{background:#101d38;color:white;padding:22px 7%;font-weight:800}
-header span{color:#e6bd68}
-main{max-width:1050px;margin:40px auto;padding:0 20px}
-h1{font-size:30px;margin-bottom:8px}
-.sub{color:#758198;margin-bottom:28px}
-.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:24px}
-.card{background:white;border:1px solid #e5e9ef;border-radius:14px;padding:25px;box-shadow:0 8px 25px #15294a0a}
-h2{font-size:19px;margin-top:0;margin-bottom:22px}
-label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px}
-input{width:100%;padding:13px;border:1px solid #dce2eb;border-radius:8px;font-size:14px}
-input:focus{outline:1px solid #bd954e}
-.summary{background:#fffaf0;border:1px solid #ead9b8;padding:20px;border-radius:12px}
-.tag{font-size:11px;color:#906a2b;font-weight:800}
-.price{font-size:30px;font-weight:800;margin:12px 0;color:#17233b}
-ul{padding-left:20px;color:#526078;font-size:13px;line-height:2}
-.bank{margin-top:20px;padding:18px;background:#f4f6fa;border-radius:10px}
-.bank strong{display:block;margin:8px 0;font-size:18px}
-.copy{border:1px solid #cbd3df;background:white;border-radius:7px;padding:9px 12px;cursor:pointer}
-.note{font-size:12px;color:#788398;line-height:1.7;margin-top:12px}
-button.submit{width:100%;padding:15px;border:0;border-radius:8px;background:#101d38;color:white;font-size:14px;font-weight:800;margin-top:20px;cursor:pointer}
-button.submit:hover{background:#244778}
-footer{text-align:center;background:#101d38;color:#c5d0e0;padding:25px;margin-top:60px;font-size:12px}
-@media(max-width:750px){.layout{grid-template-columns:1fr}h1{font-size:25px}}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f6fa;
+  color: #17233b;
+  font-family: 'DM Sans', sans-serif;
+}
+
+header {
+  background: #101d38;
+  color: white;
+  padding: 22px 7%;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+
+header span {
+  color: #e6bd68;
+}
+
+main {
+  max-width: 1050px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.sub {
+  color: #758198;
+  margin-bottom: 28px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 24px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e5e9ef;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 8px 25px #15294a0a;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+  margin-bottom: 22px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 16px 0 7px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce2eb;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+input:focus {
+  outline: 1px solid #bd954e;
+}
+
+input[type="file"] {
+  background: #fafbfd;
+}
+
+.summary {
+  background: #fffaf0;
+  border: 1px solid #ead9b8;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.tag {
+  font-size: 11px;
+  color: #906a2b;
+  font-weight: 800;
+}
+
+.price {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 12px 0;
+  color: #17233b;
+}
+
+ul {
+  padding-left: 20px;
+  color: #526078;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.bank {
+  margin-top: 20px;
+  padding: 18px;
+  background: #f4f6fa;
+  border-radius: 10px;
+}
+
+.bank strong {
+  display: block;
+  margin: 8px 0;
+  font-size: 18px;
+}
+
+.copy {
+  border: 1px solid #cbd3df;
+  background: white;
+  border-radius: 7px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.note {
+  font-size: 12px;
+  color: #788398;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+
+.submit {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #101d38;
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  margin-top: 20px;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: #244778;
+}
+
+.submit:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.status {
+  display: none;
+  padding: 14px;
+  margin-top: 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.status.success {
+  display: block;
+  background: #eaf8ef;
+  color: #176536;
+  border: 1px solid #bce4c9;
+}
+
+.status.error {
+  display: block;
+  background: #fff0f0;
+  color: #a22a2a;
+  border: 1px solid #f0c4c4;
+}
+
+footer {
+  text-align: center;
+  background: #101d38;
+  color: #c5d0e0;
+  padding: 25px;
+  margin-top: 60px;
+  font-size: 12px;
+}
+
+@media(max-width:750px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+}
 </style>
 </head>
+
 <body>
-<header>PREMIUM <span>SKD CPNS</span></header>
+
+<header>
+  PREMIUM <span>SKD CPNS</span>
+</header>
 
 <main>
+
 <h1>Checkout Bundling Premium</h1>
-<p class="sub">Lengkapi data peserta dan ikuti petunjuk pembayaran.</p>
+<p class="sub">
+  Lengkapi data peserta dan ikuti petunjuk pembayaran.
+</p>
 
 <div class="layout">
+
 <section class="card">
+
 <h2>Data Peserta</h2>
+
 <form id="formPeserta">
+
 <label>Nama lengkap</label>
-<input name="nama" required placeholder="Nama sesuai identitas">
+<input
+  name="nama"
+  type="text"
+  required
+  maxlength="120"
+  placeholder="Nama sesuai identitas"
+>
 
 <label>Email aktif</label>
-<input name="email" type="email" required placeholder="nama@email.com">
+<input
+  name="email"
+  type="email"
+  required
+  maxlength="150"
+  placeholder="nama@email.com"
+>
 
 <label>Nomor WhatsApp</label>
-<input name="whatsapp" type="tel" required placeholder="08xxxxxxxxxx">
+<input
+  name="whatsapp"
+  type="tel"
+  required
+  maxlength="25"
+  placeholder="08xxxxxxxxxx"
+>
 
 <label>Email Google / Gmail untuk akses materi</label>
-<input name="google" type="email" required placeholder="nama@gmail.com">
+<input
+  name="google"
+  type="email"
+  required
+  maxlength="150"
+  placeholder="nama@gmail.com"
+>
 
-<h2 style="margin-top:30px">Bukti Pembayaran</h2>
+<h2 style="margin-top:30px">
+  Bukti Pembayaran
+</h2>
+
 <label>Unggah bukti transfer</label>
-<input id="bukti" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required>
-<p class="note">Format JPG, PNG, WEBP, atau PDF. Simpan bukti transfer asli sampai pembayaran diverifikasi admin.</p>
 
-<button class="submit" type="submit">Kirim Data Pendaftaran</button>
-<p class="note">Pembayaran akan diperiksa admin terlebih dahulu. Akses program diberikan setelah pembayaran disetujui.</p>
+<input
+  id="bukti"
+  type="file"
+  accept="image/png,image/jpeg,image/webp,application/pdf"
+  required
+>
+
+<p class="note">
+  Format JPG, PNG, WEBP, atau PDF.
+  Ukuran maksimal 5 MB. Simpan bukti transfer asli
+  sampai pembayaran diverifikasi admin.
+</p>
+
+<div id="status" class="status"></div>
+
+<button class="submit" type="submit">
+  Kirim Data Pendaftaran
+</button>
+
+<p class="note">
+  Pembayaran akan diperiksa admin terlebih dahulu.
+  Akses program diberikan setelah pembayaran disetujui.
+</p>
+
 </form>
 </section>
 
 <aside class="card">
+
 <h2>Ringkasan Pesanan</h2>
+
 <div class="summary">
+
 <div class="tag">PAKET TERLENGKAP</div>
+
 <h3>Bundling Premium SKD CPNS</h3>
+
 <div class="price">Rp200.000</div>
+
 <ul>
 <li>Kelas Zoom TIU, TWK, TKP</li>
 <li>Materi pembelajaran</li>
@@ -81,40 +324,168 @@ footer{text-align:center;background:#101d38;color:#c5d0e0;padding:25px;margin-to
 <li>Paket Try Out</li>
 <li>Battle antarpeserta</li>
 </ul>
+
 </div>
 
 <div class="bank">
+
 <strong>Transfer Bank BRI</strong>
+
 <p>Nomor rekening</p>
+
 <strong id="rekening">424201002885503</strong>
-<button class="copy" type="button" onclick="salinRekening()">Salin nomor rekening</button>
+
+<button
+  class="copy"
+  type="button"
+  onclick="salinRekening()"
+>
+  Salin nomor rekening
+</button>
+
 <p>Atas nama</p>
 <strong>WINE FEBRIANTI</strong>
+
 </div>
-<p class="note">Transfer tepat sebesar Rp200.000. Pastikan nama penerima sesuai sebelum melakukan transfer.</p>
+
+<p class="note">
+  Transfer tepat sebesar Rp200.000.
+  Pastikan nama penerima sesuai sebelum melakukan transfer.
+</p>
+
 </aside>
+
 </div>
 </main>
 
-<footer>© 2026 Premium SKD CPNS. Seluruh Hak Dilindungi.</footer>
+<footer>
+© 2026 Premium SKD CPNS. Seluruh Hak Dilindungi.
+</footer>
 
 <script>
-function salinRekening(){
+const SUPABASE_FUNCTION_URL =
+  "https://lmtpjxoayixkjdnjkfaz.supabase.co/functions/v1/create-order";
+
+function salinRekening() {
   navigator.clipboard.writeText("424201002885503")
-    .then(()=>alert("Nomor rekening berhasil disalin."))
-    .catch(()=>alert("Silakan salin nomor rekening secara manual."));
+    .then(() => {
+      alert("Nomor rekening berhasil disalin.");
+    })
+    .catch(() => {
+      alert("Silakan salin nomor rekening secara manual.");
+    });
 }
 
-document.getElementById("formPeserta").addEventListener("submit",function(e){
+const form = document.getElementById("formPeserta");
+const statusBox = document.getElementById("status");
+const tombol = form.querySelector('button[type="submit"]');
+
+function tampilkanStatus(pesan, jenis) {
+  statusBox.className = "status " + jenis;
+  statusBox.textContent = pesan;
+}
+
+form.addEventListener("submit", async function(e) {
   e.preventDefault();
-  const file=document.getElementById("bukti").files[0];
-  if(!file)return;
-  if(file.size>5*1024*1024){
-    alert("Ukuran bukti transfer maksimal 5 MB.");
+
+  const nama = form.elements["nama"].value.trim();
+  const email = form.elements["email"].value.trim();
+  const whatsapp = form.elements["whatsapp"].value.trim();
+  const google = form.elements["google"].value.trim();
+  const file = document.getElementById("bukti").files[0];
+
+  statusBox.className = "status";
+  statusBox.textContent = "";
+
+  if (!nama || !email || !whatsapp || !google) {
+    tampilkanStatus(
+      "Mohon lengkapi seluruh data peserta.",
+      "error"
+    );
     return;
   }
-  alert("Data sudah diperiksa di halaman ini. Penyimpanan data dan unggahan bukti transfer ke server belum diaktifkan. Jangan tutup halaman sebelum sistem terhubung.");
+
+  if (!file) {
+    tampilkanStatus(
+      "Silakan unggah bukti transfer terlebih dahulu.",
+      "error"
+    );
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    tampilkanStatus(
+      "Ukuran bukti transfer maksimal 5 MB.",
+      "error"
+    );
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "application/pdf"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    tampilkanStatus(
+      "Format file harus JPG, PNG, WEBP, atau PDF.",
+      "error"
+    );
+    return;
+  }
+
+  const data = new FormData();
+
+  data.append("name", nama);
+  data.append("email", email);
+  data.append("whatsapp", whatsapp);
+  data.append("google_email", google);
+  data.append("proof", file);
+
+  tombol.disabled = true;
+  tombol.textContent = "Mengirim pendaftaran...";
+
+  try {
+    const response = await fetch(
+      SUPABASE_FUNCTION_URL,
+      {
+        method: "POST",
+        body: data
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Pendaftaran belum berhasil."
+      );
+    }
+
+    tampilkanStatus(
+      "Pendaftaran berhasil dikirim. Nomor pesanan: " +
+      result.order_id +
+      ". Status pembayaran: Menunggu verifikasi admin.",
+      "success"
+    );
+
+    form.reset();
+
+  } catch (error) {
+    tampilkanStatus(
+      error.message ||
+      "Terjadi kesalahan. Silakan coba kembali.",
+      "error"
+    );
+
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "Kirim Data Pendaftaran";
+  }
 });
 </script>
+
 </body>
 </html>
