@@ -45,7 +45,68 @@ const ac=document.createElement("td"),wrap=document.createElement("div");wrap.cl
 if(o.payment_status==="pending"){const yes=document.createElement("button");yes.className="gold";yes.textContent="Setujui";yes.onclick=()=>updatePayment(o.id,"paid",yes);const no=document.createElement("button");no.className="danger";no.textContent="Tolak";no.onclick=()=>updatePayment(o.id,"rejected",no);wrap.append(yes,no)}else wrap.textContent="Sudah diproses";
 ac.append(wrap);r.append(ac);ordersBody.append(r)}
 }
-async function updatePayment(id,status,button){const question=status==="paid"?"Pastikan bukti dan nominal benar. Setujui pembayaran?":"Yakin ingin menolak pembayaran ini?";if(!confirm(question))return;button.disabled=true;const values=status==="paid"?{payment_status:"paid",paid_at:new Date().toISOString()}:{payment_status:"rejected"};const {error}=await db.from("orders").update(values).eq("id",id);button.disabled=false;if(error){msg($("dashboardMessage"),"Gagal memperbarui status: "+error.message,"error");return}msg($("dashboardMessage"),status==="paid"?"Pembayaran disetujui. Pengiriman akses belum otomatis diaktifkan.":"Pembayaran ditolak.","success");await loadOrders()}
+
+async function updatePayment(id, status, button) {
+  const question = status === "paid"
+    ? "Setujui pembayaran dan kirim email akses WhatsApp serta Google Drive kepada peserta?"
+    : "Yakin ingin menolak pembayaran ini?";
+
+  if (!confirm(question)) return;
+
+  button.disabled = true;
+  button.textContent = "Memproses...";
+
+  try {
+    if (status === "paid") {
+      const { data, error } = await db.functions.invoke(
+        "approve-order",
+        {
+          body: { order_id: id }
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data || !data.success) {
+        throw new Error(data?.message || "Persetujuan gagal.");
+      }
+
+      msg(
+        $("dashboardMessage"),
+        "Berhasil! Pembayaran disetujui dan email akses dikirim ke " + data.email,
+        "success"
+      );
+
+    } else {
+      const { error } = await db
+        .from("orders")
+        .update({ payment_status: "rejected" })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      msg(
+        $("dashboardMessage"),
+        "Pembayaran berhasil ditolak.",
+        "success"
+      );
+    }
+
+    await loadOrders();
+
+  } catch (error) {
+    msg(
+      $("dashboardMessage"),
+      "Gagal memproses pesanan: " + error.message,
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = status === "paid" ? "Setujui" : "Tolak";
+  }
+}
+
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginButton").textContent="Memeriksa...";const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginButton").disabled=false;$("loginButton").textContent="Masuk";if(error){msg($("loginMessage"),"Login gagal: "+error.message,"error");return}await openDashboard(data.user)});
 $("refreshButton").onclick=loadOrders;
 $("logoutButton").onclick=async()=>{await db.auth.signOut();dashboardPanel.classList.add("hidden");loginPanel.classList.remove("hidden");$("password").value=""};
