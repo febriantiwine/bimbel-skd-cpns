@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | Bimbel SKD CPNS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101b35;--gold:#d9ad55;--bg:#f4f6fb;--ink:#17233d}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}header{background:var(--navy);color:white;padding:22px max(18px,calc((100% - 1100px)/2))}header h1{margin:0 0 6px;font-size:22px}header p{margin:0;color:#d8deea;font-size:13px}main{max-width:1100px;margin:28px auto;padding:0 16px 40px}.panel{background:white;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 5px 22px #14213d0d}h2{margin:0 0 16px;font-size:19px}label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}input{width:100%;padding:12px;border:1px solid #d5dbe6;border-radius:8px;font-size:15px}button{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:bold}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:var(--navy);color:white}.gold{background:var(--gold);color:#201707}.danger{background:#fee4e2;color:#b42318}.secondary{background:#eef1f6;color:#26334e}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:#667085;font-size:13px}.status{margin-top:12px;padding:11px 13px;border-radius:8px;background:#f2f4f7;font-size:14px;white-space:pre-wrap}.error{background:#fee4e2;color:#912018}.success{background:#dcfae6;color:#05603a}.hidden{display:none!important}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:12px 10px;border-bottom:1px solid #eaecf0;text-align:left;vertical-align:top;font-size:13px}th{color:#475467;background:#f9fafb}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff3d6;color:#805b10;font-size:12px;font-weight:bold}.paid{background:#dcfae6;color:#05603a}.rejected{background:#fee4e2;color:#b42318}.actions{display:flex;gap:7px;flex-wrap:wrap}a{color:#175cd3;font-weight:bold}@media(max-width:600px){main{margin-top:16px}.panel{padding:16px}}
+</style></head>
+<body>
+<header><h1>Dashboard Admin</h1><p>Bimbel SKD CPNS · Pemeriksaan pendaftaran dan pembayaran</p></header>
+<main>
+<section class="panel" id="loginPanel"><h2>Login Admin</h2><form id="loginForm">
+<label for="email">Email admin</label><input id="email" type="email" autocomplete="username" required placeholder="Email admin">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password">
+<p><button class="primary" id="loginButton" type="submit">Masuk</button></p></form><div id="loginMessage" class="status hidden"></div></section>
+<section class="panel hidden" id="dashboardPanel"><div class="topline"><div><h2 style="margin-bottom:5px">Daftar Pesanan</h2><div class="muted" id="adminEmail"></div></div><div class="actions"><button class="secondary" id="refreshButton">Muat ulang</button><button class="danger" id="logoutButton">Keluar</button></div></div><div id="dashboardMessage" class="status hidden"></div>
+<div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Tanggal</th><th>Peserta</th><th>Produk</th><th>Jumlah</th><th>Bukti</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7">Memuat pesanan...</td></tr></tbody></table></div></section>
+</main>
+<script>
+const SUPABASE_URL="https://lmtpjxoayixkjdnjkfaz.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_FRwbi574Di47K9hzyRDcDA_CbMxWHMN";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id), loginPanel=$("loginPanel"),dashboardPanel=$("dashboardPanel"),ordersBody=$("ordersBody");
+function msg(el,s,type=""){el.textContent=s;el.className="status "+type}
+function cell(s){const e=document.createElement("td");e.textContent=s??"-";return e}
+function money(n){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n||0)}
+async function verifyAdmin(user){const {data,error}=await db.from("admin_users").select("user_id,email").eq("user_id",user.id).maybeSingle();if(error)throw error;if(!data)throw Error("Akun ini belum terdaftar sebagai admin.");return data}
+async function openDashboard(user){try{const admin=await verifyAdmin(user);loginPanel.classList.add("hidden");dashboardPanel.classList.remove("hidden");$("adminEmail").textContent="Login sebagai "+admin.email;await loadOrders()}catch(e){await db.auth.signOut();loginPanel.classList.remove("hidden");dashboardPanel.classList.add("hidden");msg($("loginMessage"),e.message,"error")}}
+async function loadOrders(){
+$("dashboardMessage").classList.add("hidden");ordersBody.replaceChildren();const {data:orders,error}=await db.from("orders").select("id,customer_id,product_id,amount,payment_status,paid_at,created_at,proof_file_path").order("created_at",{ascending:false});
+if(error){msg($("dashboardMessage"),"Gagal memuat pesanan: "+error.message,"error");return}
+if(!orders?.length){const r=document.createElement("tr"),c=cell("Belum ada pesanan.");c.colSpan=7;r.append(c);ordersBody.append(r);return}
+const cids=[...new Set(orders.map(x=>x.customer_id).filter(Boolean))],pids=[...new Set(orders.map(x=>x.product_id).filter(Boolean))];
+const [cr,pr]=await Promise.all([db.from("customers").select("id,full_name,email,whatsapp,google_email").in("id",cids),db.from("products").select("id,name").in("id",pids)]);
+if(cr.error||pr.error){msg($("dashboardMessage"),"Detail peserta/produk gagal dimuat: "+[cr.error?.message,pr.error?.message].filter(Boolean).join(" | "),"error");return}
+const cm=new Map((cr.data||[]).map(x=>[x.id,x])),pm=new Map((pr.data||[]).map(x=>[x.id,x]));ordersBody.replaceChildren();
+for(const o of orders){const u=cm.get(o.customer_id)||{},p=pm.get(o.product_id)||{},r=document.createElement("tr");
+r.append(cell(o.created_at?new Date(o.created_at).toLocaleString("id-ID"):"-"));
+const who=document.createElement("td"),strong=document.createElement("strong");strong.textContent=u.full_name||"-";who.append(strong);
+[u.email,u.whatsapp,"Gmail: "+(u.google_email||"-")].forEach(v=>{const d=document.createElement("div");d.className="muted";d.textContent=v||"-";who.append(d)});r.append(who,cell(p.name||"-"),cell(money(o.amount)));
+const proof=document.createElement("td");if(o.proof_file_path){const b=document.createElement("button");b.className="secondary";b.textContent="Buka bukti";b.onclick=async()=>{b.disabled=true;const {data,error}=await db.storage.from("bukti-transfer").createSignedUrl(o.proof_file_path,60);b.disabled=false;if(error)msg($("dashboardMessage"),"Gagal membuka bukti: "+error.message,"error");else window.open(data.signedUrl,"_blank","noopener")};proof.append(b)}else proof.textContent="Tidak ada file";r.append(proof);
+const sc=document.createElement("td"),pill=document.createElement("span");pill.className="pill "+(o.payment_status==="paid"?"paid":o.payment_status==="rejected"?"rejected":"");pill.textContent=o.payment_status||"-";sc.append(pill);r.append(sc);
+const ac=document.createElement("td"),wrap=document.createElement("div");wrap.className="actions";
+if(o.payment_status==="pending"){const yes=document.createElement("button");yes.className="gold";yes.textContent="Setujui";yes.onclick=()=>updatePayment(o.id,"paid",yes);const no=document.createElement("button");no.className="danger";no.textContent="Tolak";no.onclick=()=>updatePayment(o.id,"rejected",no);wrap.append(yes,no)}else wrap.textContent="Sudah diproses";
+ac.append(wrap);r.append(ac);ordersBody.append(r)}
+}
+async function updatePayment(id,status,button){const question=status==="paid"?"Pastikan bukti dan nominal benar. Setujui pembayaran?":"Yakin ingin menolak pembayaran ini?";if(!confirm(question))return;button.disabled=true;const values=status==="paid"?{payment_status:"paid",paid_at:new Date().toISOString()}:{payment_status:"rejected"};const {error}=await db.from("orders").update(values).eq("id",id);button.disabled=false;if(error){msg($("dashboardMessage"),"Gagal memperbarui status: "+error.message,"error");return}msg($("dashboardMessage"),status==="paid"?"Pembayaran disetujui. Pengiriman akses belum otomatis diaktifkan.":"Pembayaran ditolak.","success");await loadOrders()}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginButton").textContent="Memeriksa...";const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginButton").disabled=false;$("loginButton").textContent="Masuk";if(error){msg($("loginMessage"),"Login gagal: "+error.message,"error");return}await openDashboard(data.user)});
+$("refreshButton").onclick=loadOrders;
+$("logoutButton").onclick=async()=>{await db.auth.signOut();dashboardPanel.classList.add("hidden");loginPanel.classList.remove("hidden");$("password").value=""};
+db.auth.getSession().then(({data})=>{if(data.session?.user)openDashboard(data.session.user)});
+</script></body></html>
