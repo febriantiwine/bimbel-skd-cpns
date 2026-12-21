@@ -100,48 +100,44 @@ nav a:hover { color:var(--gold); }
 .hero-content { max-width:650px; position:relative; z-index:2; }
 .hero-visual {
   position:absolute;
-  right:-2%;
+  right:0;
   top:50%;
   bottom:auto;
   transform:translateY(-50%);
-  width:min(62%,760px);
+  width:min(74vw,1120px);
   height:auto;
   z-index:1;
-  display:flex;
-  align-items:center;
+  display:block;
   pointer-events:none;
   overflow:visible;
-  -webkit-mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,.18) 12%, #000 31%);
-  mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,.18) 12%, #000 31%);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0,0,0,.15) 15%, #000 31%),
+    linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0,0,0,.15) 15%, #000 31%),
+    linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  mask-composite: intersect;
 }
 .hero-visual img {
   display:block;
   width:100%;
   height:auto;
-  max-height:100%;
   object-fit:contain;
   object-position:center center;
-  filter:drop-shadow(0 18px 28px rgba(0,0,0,.12));
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.10));
 }
 @media(max-width:850px) {
-  .hero { padding:75px 0 300px; }
+  .hero { padding:75px 0 320px; }
   .hero-visual {
-    width:100%;
-    height:390px;
+    width:min(100%,760px);
     top:auto;
     bottom:0;
     right:0;
     transform:none;
-    opacity:.95;
-    overflow:hidden;
-    -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 24%);
-    mask-image:linear-gradient(to bottom, transparent 0%, #000 24%);
-  }
-  .hero-visual img {
-    width:100%;
-    height:100%;
-    object-fit:contain;
-    object-position:center bottom;
+    opacity:1;
+    -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 17%, #000 93%, transparent 100%);
+    mask-image:linear-gradient(to bottom, transparent 0%, #000 17%, #000 93%, transparent 100%);
   }
   .hero-content { max-width:720px; }
 }
