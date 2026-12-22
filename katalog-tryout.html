@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paket Try Out SKD CPNS | Premium SKD CPNS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#14213d;--gold:#d9ad55;--bg:#f7f7f4;--ink:#18243b;--muted:#667085;--line:#e6e8ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--navy);color:white;padding:18px max(20px,calc((100% - 1060px)/2));display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-weight:800;letter-spacing:.3px}.brand span{color:var(--gold)}header a{color:white;text-decoration:none;font-size:13px}
+main{max-width:1060px;margin:42px auto;padding:0 18px 60px}
+.intro{text-align:center;margin-bottom:30px}.eyebrow{color:#a27a2e;font-weight:bold;font-size:11px;letter-spacing:1.5px}
+h1{font-size:34px;margin:10px 0}.intro p{color:var(--muted);line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:17px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:21px;box-shadow:0 5px 20px #14213d08;display:flex;flex-direction:column;min-height:235px}
+.tag{font-size:11px;font-weight:bold;color:#9a742d;letter-spacing:1px;text-transform:uppercase}
+.card h2{font-size:20px;margin:12px 0 8px}.desc{color:var(--muted);font-size:13px;line-height:1.6;flex:1}
+.meta{font-size:12px;color:var(--muted);margin:14px 0}
+.status{font-size:12px;font-weight:bold;margin:0 0 12px;color:#667085}
+.status.open{color:#067647}.status.lock{color:#9a6700}
+button{border:0;border-radius:8px;background:var(--navy);color:white;padding:12px 14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.notice{background:white;border:1px solid var(--line);border-radius:10px;padding:14px;margin:15px 0;color:var(--muted);font-size:13px;line-height:1.5}
+#account{font-size:12px;color:#e3e8f1;text-align:right}
+@media(max-width:600px){h1{font-size:27px}main{margin-top:28px}}
+</style></head>
+<body>
+<header><div class="brand">PREMIUM <span>SKD CPNS</span></div><div><div id="account">Memeriksa akun...</div><a href="index.html">← Kembali ke Beranda</a></div></header>
+<main>
+<section class="intro">
+<div class="eyebrow">SIMULASI CAT SKD CPNS</div>
+<h1>Pilih Paket Try Out</h1>
+<p>Di dalam program Paket Try Out, pilih edisi latihan yang ingin kamu kerjakan.<br>Setiap paket berisi 110 soal dengan waktu pengerjaan 100 menit.</p>
+</section>
+<div id="message" class="notice">Memuat daftar paket...</div>
+<section id="packages" class="grid"></section>
+</main>
+<script>
+const SUPABASE_URL="https://lmtpjxoayixkjdnjkfaz.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_FRwbi574Di47K9hzyRDcDA_CbMxWHMN";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+function message(text){$("message").textContent=text}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function init(){
+ const [{data:sessionData},{data:exams,error}]=await Promise.all([db.auth.getSession(),db.from("tryout_exams").select("id,title,description,access_type,duration_minutes,question_count,is_published").eq("is_published",true).order("created_at",{ascending:true})]);
+ const user=sessionData.session?.user;
+ $("account").textContent=user?("Login: "+(user.email||"Peserta")):"Belum login";
+ if(error){message("Daftar paket belum dapat dimuat: "+error.message);return}
+ const root=$("packages");root.replaceChildren();
+ if(!exams?.length){message("Belum ada paket Try Out yang diterbitkan. Silakan kembali lagi nanti.");return}
+ let accessSet=new Set();
+ if(user){
+   const {data:accessRows,error:accessError}=await db.from("tryout_product_access").select("access_type,exam_id,expires_at,starts_at").eq("user_id",user.id);
+   if(!accessError){
+     const now=Date.now();
+     (accessRows||[]).forEach(a=>{
+       const started=new Date(a.starts_at).getTime()<=now;
+       const active=a.access_type==="bundling" ? !a.expires_at || new Date(a.expires_at).getTime()>now : a.access_type==="single_to";
+       if(started&&active){if(a.access_type==="bundling")accessSet.add("*");if(a.access_type==="single_to"&&a.exam_id)accessSet.add(a.exam_id)}
+     });
+   }
+ }
+ exams.forEach((exam,index)=>{
+   const unlocked=accessSet.has("*")||accessSet.has(exam.id)||exam.access_type==="free";
+   const article=document.createElement("article");article.className="card";
+   const tag=document.createElement("div");tag.className="tag";tag.textContent="Paket Simulasi";
+   const title=document.createElement("h2");title.textContent=exam.title;
+   const desc=document.createElement("p");desc.className="desc";desc.textContent=exam.description||"Latihan soal SKD CPNS untuk mengukur kesiapanmu.";
+   const meta=document.createElement("div");meta.className="meta";meta.textContent=(exam.question_count||110)+" soal · "+(exam.duration_minutes||100)+" menit";
+   const state=document.createElement("div");state.className="status "+(unlocked?"open":"lock");state.textContent=unlocked?"Akses tersedia di akunmu":(user?"Belum memiliki akses ke paket ini":"Login untuk memeriksa hak akses");
+   const btn=document.createElement("button");btn.textContent=unlocked?"Mulai Try Out":"Login untuk cek akses";btn.disabled=!unlocked;
+   // Engine ujian dan checkout TO satuan akan dihubungkan pada tahap berikutnya.
+   if(unlocked){btn.textContent="Akses tersedia — tahap ujian berikutnya";btn.disabled=true}
+   article.append(tag,title,desc,meta,state,btn);root.append(article);
+ });
+ message("Menampilkan "+exams.length+" paket Try Out yang telah diterbitkan.");
+}
+init().catch(e=>message("Terjadi kesalahan: "+e.message));
+</script></body></html>
