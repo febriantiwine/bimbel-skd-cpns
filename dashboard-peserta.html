@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Peserta | Bimbel SKD CPNS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b}
+header{background:#173d72;color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px}
+header h2{margin:0;font-size:20px}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;font-weight:bold}
+.logout{background:white;color:#173d72}
+main{max-width:1100px;margin:30px auto;padding:0 20px}
+.welcome{background:#173d72;color:white;padding:27px;border-radius:15px;margin-bottom:25px}
+.welcome h1{margin:0 0 8px;font-size:25px}
+.welcome p{margin:5px 0;color:#dce9f8}
+.section{margin:30px 0}
+.section h2{font-size:20px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:white;border-radius:13px;padding:20px;box-shadow:0 5px 20px #17233b0b}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{font-size:13px;color:#68778c;line-height:1.6}
+.primary{background:#174c87;color:white}
+.secondary{background:#e8eef6;color:#174c87}
+.status{display:inline-block;padding:6px 10px;background:#e6f7ed;color:#16703b;border-radius:20px;font-size:12px;font-weight:bold}
+.empty{color:#718096;background:white;padding:20px;border-radius:12px;font-size:14px}
+.notice{padding:14px;background:#fff5df;color:#875b10;border-radius:10px;font-size:13px;margin-bottom:18px}
+.loading{text-align:center;padding:40px;color:#718096}
+.small{font-size:12px;color:#718096}
+@media(max-width:600px){header{padding:17px 20px}header h2{font-size:16px}.welcome h1{font-size:21px}}
+</style>
+</head>
+<body>
+
+<header>
+  <h2>BIMBEL SKD CPNS</h2>
+  <button class="logout" id="logoutBtn">Keluar</button>
+</header>
+
+<main>
+  <div id="loading" class="loading">Memuat dashboard peserta...</div>
+
+  <div id="dashboard" style="display:none">
+    <section class="welcome">
+      <h1>Selamat Datang, <span id="namaPeserta">Peserta</span>!</h1>
+      <p id="emailPeserta"></p>
+      <p>Selamat belajar dan persiapkan dirimu menghadapi seleksi CPNS.</p>
+    </section>
+
+    <div id="notice"></div>
+
+    <section class="section">
+      <h2>Paket Try Out Saya</h2>
+      <div id="examList" class="grid"></div>
+    </section>
+
+    <section class="section">
+      <h2>Rekaman Zoom</h2>
+      <div id="recordingList" class="grid"></div>
+    </section>
+
+    <section class="section">
+      <h2>Riwayat Ujian</h2>
+      <div id="historyList" class="grid"></div>
+    </section>
+
+    <p class="small">Akses materi dan ujian mengikuti status pembayaran dan hak akses akun Anda.</p>
+  </div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://lmtpjxoayixkjdnjkfaz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_FRwbi574Di47K9hzyRDcDA_CbMxWHMN";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+const loading = document.getElementById("loading");
+const dashboard = document.getElementById("dashboard");
+
+function safe(text){
+  return String(text ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function rupiah(n){
+  return new Intl.NumberFormat("id-ID",{
+    style:"currency",currency:"IDR",maximumFractionDigits:0
+  }).format(n || 0);
+}
+
+function empty(text){
+  return `<div class="empty">${safe(text)}</div>`;
+}
+
+async function loadDashboard(){
+  try{
+    const {data:{session},error:sessionError} = await db.auth.getSession();
+    if(sessionError) throw sessionError;
+
+    if(!session){
+      window.location.href="login.html";
+      return;
+    }
+
+    const user = session.user;
+
+    const {data:profile,error:profileError} = await db
+      .from("tryout_profiles")
+      .select("full_name")
+      .eq("user_id",user.id)
+      .maybeSingle();
+
+    if(profileError) throw profileError;
+
+    document.getElementById("namaPeserta").textContent =
+      profile?.full_name || user.user_metadata?.full_name || "Peserta";
+
+    document.getElementById("emailPeserta").textContent = user.email || "";
+
+    // Hak akses produk
+    const {data:access,error:accessError} = await db
+      .from("tryout_product_access")
+      .select("product_id,access_type,exam_id,recording_id,starts_at,expires_at")
+      .eq("user_id",user.id);
+
+    if(accessError) throw accessError;
+
+    const activeAccess = (access || []).filter(a =>
+      new Date(a.starts_at) <= new Date() &&
+      (!a.expires_at || new Date(a.expires_at) > new Date())
+    );
+
+    // Daftar paket TO yang telah diterbitkan
+    const {data:exams,error:examError} = await db
+      .from("tryout_exams")
+      .select("id,title,description,duration_minutes,question_count,access_type")
+      .eq("is_published",true);
+
+    if(examError) throw examError;
+
+    const allowedExams = (exams || []).filter(exam =>
+      exam.access_type === "free" ||
+      activeAccess.some(a =>
+        a.access_type === "bundling" ||
+        (a.access_type === "single_to" && a.exam_id === exam.id)
+      )
+    );
+
+    document.getElementById("examList").innerHTML =
+      allowedExams.length
+      ? allowedExams.map(exam=>`
+        <div class="card">
+          <span class="status">Dapat diakses</span>
+          <h3>${safe(exam.title)}</h3>
+          <p>${safe(exam.description || "Latihan Try Out SKD CPNS")}</p>
+          <p>${exam.question_count || 0} soal · ${exam.duration_minutes || 100} menit</p>
+          <button class="primary" onclick="startExam('${exam.id}')">Masuk Ujian</button>
+        </div>
+      `).join("")
+      : empty("Belum ada paket TO yang dapat diakses.");
+
+    // Daftar rekaman
+    const {data:recordings,error:recordingError} = await db
+      .from("tryout_recordings")
+      .select("id,title,description,video_url")
+      .eq("is_published",true);
+
+    if(recordingError) throw recordingError;
+
+    const allowedRecordings = (recordings || []).filter(r =>
+      activeAccess.some(a =>
+        a.access_type === "bundling" ||
+        (a.access_type === "zoom_recording" && a.recording_id === r.id)
+      )
+    );
+
+    document.getElementById("recordingList").innerHTML =
+      allowedRecordings.length
+      ? allowedRecordings.map(r=>`
+        <div class="card">
+          <h3>${safe(r.title)}</h3>
+          <p>${safe(r.description || "Rekaman pembelajaran")}</p>
+          <button class="primary" onclick="openRecording('${r.id}')">Tonton Rekaman</button>
+        </div>
+      `).join("")
+      : empty("Belum ada rekaman Zoom yang dapat diakses.");
+
+    // Riwayat ujian
+    const {data:attempts,error:attemptError} = await db
+      .from("tryout_attempts")
+      .select("id,exam_id,status,started_at,submitted_at,total_score,twk_score,tiu_score,tkp_score")
+      .eq("user_id",user.id)
+      .order("started_at",{ascending:false});
+
+    if(attemptError) throw attemptError;
+
+    const examMap = new Map((exams || []).map(e=>[e.id,e.title]));
+
+    document.getElementById("historyList").innerHTML =
+      attempts?.length
+      ? attempts.map(a=>`
+        <div class="card">
+          <h3>${safe(examMap.get(a.exam_id) || "Paket TO")}</h3>
+          <p>Status: ${safe(a.status)}</p>
+          <p>Nilai total: <strong>${a.total_score ?? 0}</strong></p>
+          <p>TWK ${a.twk_score ?? 0} · TIU ${a.tiu_score ?? 0} · TKP ${a.tkp_score ?? 0}</p>
+          <p class="small">${new Date(a.started_at).toLocaleString("id-ID")}</p>
+        </div>
+      `).join("")
+      : empty("Belum ada riwayat ujian.");
+
+    document.getElementById("notice").innerHTML =
+      activeAccess.length
+      ? `<div class="notice">Akses produk aktif: ${activeAccess.length}. Selamat belajar!</div>`
+      : `<div class="notice">Akun berhasil masuk, tetapi belum ditemukan akses produk aktif. Jika sudah membayar, pastikan email pendaftaran sama dengan email pembelian.</div>`;
+
+    loading.style.display="none";
+    dashboard.style.display="block";
+
+  }catch(error){
+    console.error(error);
+    loading.textContent="Dashboard belum dapat dimuat: "+error.message;
+  }
+}
+
+async function startExam(examId){
+  window.location.href="ujian.html?exam_id="+encodeURIComponent(examId);
+}
+
+async function openRecording(recordingId){
+  const {data,error} = await db
+    .from("tryout_recordings")
+    .select("video_url")
+    .eq("id",recordingId)
+    .single();
+
+  if(error || !data?.video_url){
+    alert("Rekaman belum tersedia.");
+    return;
+  }
+
+  window.open(data.video_url,"_blank","noopener,noreferrer");
+}
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  window.location.href="login.html";
+});
+
+loadDashboard();
+</script>
+</body>
+</html>
