@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ujian Try Out | Bimbel SKD CPNS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b}
+header{background:#173d72;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px}
+header h2{font-size:18px;margin:0}
+.timer{background:#fff;color:#173d72;padding:10px 16px;border-radius:8px;font-size:20px;font-weight:bold}
+main{max-width:1200px;margin:25px auto;padding:0 18px}
+.exam-title{background:#173d72;color:white;padding:22px;border-radius:13px;margin-bottom:20px}
+.exam-title h1{font-size:22px;margin:0 0 8px}
+.exam-title p{margin:0;color:#dce9f8;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px}
+.panel{background:white;border-radius:13px;padding:22px;box-shadow:0 4px 18px #17233b0b}
+.question-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.question-number{font-size:14px;font-weight:bold;color:#174c87}
+.section-label{font-size:12px;color:#68778c;background:#edf3fa;padding:7px 10px;border-radius:7px}
+.question-text{font-size:17px;line-height:1.7;margin:15px 0 22px;white-space:pre-wrap}
+.option{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #dfe5ed;border-radius:9px;margin:10px 0;cursor:pointer;line-height:1.5}
+.option:hover{background:#f5f8fc}
+.option.selected{border-color:#174c87;background:#edf4fc}
+.option input{margin-top:4px;accent-color:#174c87}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:25px;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:12px 16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#174c87;color:white}
+.secondary{background:#e9eff7;color:#174c87}
+.warning{background:#fff2d8;color:#875b10}
+.danger{background:#b42318;color:white}
+.sidebar h3{margin:0 0 15px}
+.number-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.number-btn{padding:10px 4px;background:#edf1f6;color:#344054;border-radius:7px}
+.number-btn.answered{background:#d9f2e3;color:#17633b}
+.number-btn.marked{outline:2px solid #e5a000}
+.number-btn.current{background:#174c87;color:white}
+.legend{font-size:11px;color:#68778c;line-height:2;margin-top:15px}
+.save-status{font-size:12px;color:#68778c;margin-top:14px;min-height:18px}
+.notice{padding:13px;border-radius:9px;background:#fff5df;color:#875b10;font-size:13px;margin-bottom:15px;line-height:1.5}
+.result{text-align:center;padding:35px 20px}
+.result h1{color:#174c87}
+.result-score{font-size:42px;font-weight:bold;color:#174c87;margin:20px}
+.hidden{display:none}
+@media(max-width:800px){
+.layout{grid-template-columns:1fr}
+.sidebar{order:-1}
+.number-grid{grid-template-columns:repeat(8,1fr)}
+}
+@media(max-width:480px){
+header{padding:13px}
+header h2{font-size:14px}
+.timer{font-size:17px;padding:9px}
+main{padding:0 12px}
+.panel{padding:16px}
+.number-grid{grid-template-columns:repeat(6,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>BIMBEL SKD CPNS</h2>
+  <div class="timer" id="timer">--:--:--</div>
+</header>
+
+<main>
+  <div id="loading" class="panel">Menyiapkan ujian...</div>
+
+  <div id="examArea" class="hidden">
+    <section class="exam-title">
+      <h1 id="examTitle">Try Out SKD CPNS</h1>
+      <p id="examInfo"></p>
+    </section>
+
+    <div class="notice">
+      Jawaban tersimpan otomatis. Jangan menutup halaman sebelum ujian dikumpulkan.
+      Aktivitas berpindah tab dan keluar dari layar ujian dapat tercatat.
+    </div>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="question-top">
+          <span class="question-number" id="questionNumber">Soal 1</span>
+          <span class="section-label" id="questionSection">TIU</span>
+        </div>
+
+        <div class="question-text" id="questionText"></div>
+        <div id="options"></div>
+
+        <div class="actions">
+          <button class="secondary" id="previousBtn">Sebelumnya</button>
+          <button class="warning" id="markBtn">Tandai Soal</button>
+          <button class="primary" id="nextBtn">Selanjutnya</button>
+        </div>
+
+        <div class="save-status" id="saveStatus">Jawaban tersimpan otomatis.</div>
+      </section>
+
+      <aside class="panel sidebar">
+        <h3>Navigasi Soal</h3>
+        <div class="number-grid" id="numberGrid"></div>
+        <div class="legend">
+          <div>🟦 Biru: Soal yang sedang dibuka</div>
+          <div>🟩 Hijau: Sudah dijawab</div>
+          <div>🟨 Kuning: Ditandai</div>
+          <div>⬜ Abu-abu: Belum dijawab</div>
+        </div>
+        <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+        <p id="progressText" class="small"></p>
+        <button class="danger" id="submitBtn" style="width:100%">Selesaikan Ujian</button>
+      </aside>
+    </div>
+  </div>
+
+  <div id="resultArea" class="panel hidden"></div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://lmtpjxoayixkjdnjkfaz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_FRwbi574Di47K9hzyRDcDA_CbMxWHMN";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+const examId = new URLSearchParams(location.search).get("exam_id");
+
+let attemptId = null;
+let questions = [];
+let answers = {};
+let marked = {};
+let currentIndex = 0;
+let expiresAt = null;
+let timerInterval = null;
+let saving = false;
+let finishing = false;
+
+const $ = id => document.getElementById(id);
+
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function showError(message){
+  $("loading").innerHTML =
+    `<div style="color:#b42318;font-weight:bold">${safe(message)}</div>
+     <p>Silakan kembali ke dashboard peserta atau hubungi admin.</p>`;
+}
+
+async function initialize(){
+  try{
+    if(!examId) throw new Error("Paket ujian tidak ditemukan.");
+
+    const {data:{session},error:authError} = await db.auth.getSession();
+    if(authError) throw authError;
+
+    if(!session){
+      location.href="login.html";
+      return;
+    }
+
+    // Ambil informasi paket ujian
+    const {data:exam,error:examError} = await db
+      .from("tryout_exams")
+      .select("id,title,duration_minutes,question_count")
+      .eq("id",examId)
+      .eq("is_published",true)
+      .single();
+
+    if(examError) throw examError;
+
+    $("examTitle").textContent = exam.title;
+    $("examInfo").textContent =
+      `${exam.question_count || 0} soal · ${exam.duration_minutes} menit`;
+
+    // Periksa sisa kesempatan
+    const {data:status,error:statusError} = await db.rpc(
+      "get_tryout_attempt_status",
+      {p_exam_id:examId}
+    );
+
+    if(statusError) throw statusError;
+
+    if(!status.can_start){
+      throw new Error("Kesempatan ujian Anda sudah habis.");
+    }
+
+    // Mulai atau lanjutkan percobaan aktif
+    const {data:start,error:startError} = await db.rpc(
+      "start_tryout_attempt",
+      {p_exam_id:examId}
+    );
+
+    if(startError) throw startError;
+
+    attemptId = start.attempt_id;
+    expiresAt = new Date(start.expires_at);
+
+    // Ambil soal yang boleh dilihat peserta
+    const {data:questionData,error:questionError} = await db
+      .from("tryout_questions_for_participants")
+      .select("id,exam_id,section,question_order,question_text,options")
+      .eq("exam_id",examId)
+      .order("question_order",{ascending:true});
+
+    if(questionError) throw questionError;
+
+    questions = questionData || [];
+
+    if(!questions.length){
+      throw new Error("Belum ada soal yang tersedia untuk paket ujian ini.");
+    }
+
+    // Ambil jawaban sebelumnya jika ujian dilanjutkan
+    const {data:answerData,error:answerError} = await db
+      .from("tryout_answers")
+      .select("question_id,selected_option,is_marked")
+      .eq("attempt_id",attemptId);
+
+    if(answerError) throw answerError;
+
+    (answerData || []).forEach(a=>{
+      answers[a.question_id] = a.selected_option;
+      marked[a.question_id] = a.is_marked;
+    });
+
+    $("loading").classList.add("hidden");
+    $("examArea").classList.remove("hidden");
+
+    renderQuestion();
+    startTimer();
+    registerExamEvents();
+
+    // Jika waktu sudah habis ketika halaman dibuka
+    if(Date.now() >= expiresAt.getTime()){
+      finishExam(true);
+    }
+
+  }catch(error){
+    console.error(error);
+    showError(error.message);
+  }
+}
+
+function renderQuestion(){
+  const q = questions[currentIndex];
+  if(!q) return;
+
+  $("questionNumber").textContent =
+    `Soal ${currentIndex+1} dari ${questions.length}`;
+
+  $("questionSection").textContent = q.section;
+  $("questionText").textContent = q.question_text;
+
+  const selected = answers[q.id];
+
+  let options = q.options || [];
+
+  if(typeof options === "string"){
+    try{options = JSON.parse(options)}catch(e){options=[]}
+  }
+
+  $("options").innerHTML = options.map(option=>`
+    <label class="option ${selected===option.key?"selected":""}">
+      <input
+        type="radio"
+        name="answer"
+        value="${safe(option.key)}"
+        ${selected===option.key?"checked":""}
+      >
+      <span><strong>${safe(option.key)}.</strong> ${safe(option.text)}</span>
+    </label>
+  `).join("");
+
+  $("options").querySelectorAll("input").forEach(input=>{
+    input.addEventListener("change",()=>{
+      saveAnswer(q.id,input.value,marked[q.id] || false);
+    });
+  });
+
+  $("previousBtn").disabled = currentIndex===0;
+  $("nextBtn").disabled = currentIndex===questions.length-1;
+
+  $("markBtn").textContent =
+    marked[q.id] ? "Hapus Tanda" : "Tandai Soal";
+
+  renderNavigation();
+}
+
+function renderNavigation(){
+  $("numberGrid").innerHTML = questions.map((q,index)=>{
+    const answered = answers[q.id] !== undefined &&
+                     answers[q.id] !== null;
+
+    let classes = "number-btn";
+    if(answered) classes += " answered";
+    if(marked[q.id]) classes += " marked";
+    if(index===currentIndex) classes += " current";
+
+    return `
+      <button class="${classes}" data-index="${index}">
+        ${index+1}
+      </button>
+    `;
+  }).join("");
+
+  $("numberGrid").querySelectorAll("button").forEach(button=>{
+    button.addEventListener("click",()=>{
+      currentIndex = Number(button.dataset.index);
+      renderQuestion();
+    });
+  });
+
+  const answeredCount = questions.filter(q=>
+    answers[q.id] !== undefined && answers[q.id] !== null
+  ).length;
+
+  $("progressText").textContent =
+    `Terjawab: ${answeredCount} dari ${questions.length} soal`;
+}
+
+async function saveAnswer(questionId,selectedOption,isMarked){
+  if(saving || finishing) return;
+
+  saving = true;
+  $("saveStatus").textContent = "Menyimpan jawaban...";
+
+  try{
+    const {error} = await db.rpc("save_tryout_answer",{
+      p_attempt_id:attemptId,
+      p_question_id:questionId,
+      p_selected_option:selectedOption,
+      p_is_marked:isMarked
+    });
+
+    if(error) throw error;
+
+    answers[questionId] = selectedOption;
+    marked[questionId] = isMarked;
+
+    $("saveStatus").textContent = "✓ Jawaban berhasil disimpan.";
+    renderNavigation();
+
+    const current = questions[currentIndex];
+    if(current && current.id===questionId){
+      $("options").querySelectorAll(".option").forEach(label=>{
+        const input = label.querySelector("input");
+        label.classList.toggle("selected",input.checked);
+      });
+    }
+
+  }catch(error){
+    console.error(error);
+    $("saveStatus").textContent =
+      "Gagal menyimpan jawaban: "+error.message;
+    alert("Jawaban belum tersimpan. Periksa koneksi internet lalu coba lagi.");
+  }finally{
+    saving = false;
+  }
+}
+
+async function saveMark(){
+  const q = questions[currentIndex];
+  const newMark = !marked[q.id];
+
+  if(saving) return;
+
+  saving = true;
+  $("saveStatus").textContent = "Menyimpan tanda soal...";
+
+  try{
+    const {error} = await db.rpc("save_tryout_answer",{
+      p_attempt_id:attemptId,
+      p_question_id:q.id,
+      p_selected_option:answers[q.id] ?? null,
+      p_is_marked:newMark
+    });
+
+    if(error) throw error;
+
+    marked[q.id] = newMark;
+    $("saveStatus").textContent = "✓ Tanda soal berhasil disimpan.";
+    renderQuestion();
+
+  }catch(error){
+    console.error(error);
+    alert("Tanda soal gagal disimpan: "+error.message);
+  }finally{
+    saving = false;
+  }
+}
+
+function startTimer(){
+  function update(){
+    const remaining = expiresAt.getTime()-Date.now();
+
+    if(remaining<=0){
+      $("timer").textContent="00:00:00";
+      clearInterval(timerInterval);
+      finishExam(true);
+      return;
+    }
+
+    const hours = Math.floor(remaining/3600000);
+    const minutes = Math.floor((remaining%3600000)/60000);
+    const seconds = Math.floor((remaining%60000)/1000);
+
+    $("timer").textContent =
+      [hours,minutes,seconds].map(v=>String(v).padStart(2,"0")).join(":");
+
+    if(remaining<=300000){
+      $("timer").style.color="#b42318";
+    }
+  }
+
+  update();
+  timerInterval = setInterval(update,1000);
+}
+
+async function logEvent(eventType,detail={}){
+  if(!attemptId || finishing) return;
+
+  const {error} = await db.rpc("log_tryout_exam_event",{
+    p_attempt_id:attemptId,
+    p_event_type:eventType,
+    p_event_detail:detail
+  });
+
+  if(error) console.error("Gagal mencatat aktivitas:",error);
+}
+
+function registerExamEvents(){
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden){
+      logEvent("tab_hidden",{message:"Peserta berpindah dari tab ujian."});
+    }else{
+      logEvent("tab_visible",{message:"Peserta kembali ke tab ujian."});
+    }
+  });
+
+  window.addEventListener("blur",()=>{
+    logEvent("window_blur",{message:"Jendela ujian kehilangan fokus."});
+  });
+
+  window.addEventListener("focus",()=>{
+    logEvent("window_focus",{message:"Jendela ujian kembali fokus."});
+  });
+
+  document.addEventListener("fullscreenchange",()=>{
+    logEvent(
+      document.fullscreenElement ? "fullscreen_enter":"fullscreen_exit",
+      {message:"Perubahan mode layar penuh."}
+    );
+  });
+
+  document.addEventListener("copy",()=>{
+    logEvent("copy_attempt",{message:"Percobaan menyalin teks."});
+  });
+
+  document.addEventListener("contextmenu",()=>{
+    logEvent("context_menu",{message:"Menu klik kanan dibuka."});
+  });
+}
+
+async function finishExam(auto=false){
+  if(finishing) return;
+
+  if(!auto && !confirm(
+    "Apakah Anda yakin ingin menyelesaikan ujian? Jawaban yang sudah tersimpan akan dinilai."
+  )){
+    return;
+  }
+
+  finishing = true;
+  clearInterval(timerInterval);
+
+  $("submitBtn").disabled = true;
+  $("submitBtn").textContent = "Mengumpulkan...";
+
+  try{
+    const {data,error} = await db.rpc("submit_tryout_attempt",{
+      p_attempt_id:attemptId
+    });
+
+    if(error) throw error;
+
+    showResult(data);
+
+  }catch(error){
+    console.error(error);
+
+    finishing = false;
+    $("submitBtn").disabled = false;
+    $("submitBtn").textContent = "Coba Kumpulkan Lagi";
+
+    alert("Pengumpulan gagal: "+error.message+
+      ". Jangan tutup halaman. Silakan coba lagi.");
+  }
+}
+
+function showResult(result){
+  $("examArea").classList.add("hidden");
+  $("resultArea").classList.remove("hidden");
+  $("timer").textContent="SELESAI";
+
+  $("resultArea").innerHTML=`
+    <div class="result">
+      <h1>Ujian Selesai!</h1>
+      <p>Hasil ujian Anda telah diproses.</p>
+      <div class="result-score">${result.total_score ?? 0}</div>
+      <p><strong>Nilai Total</strong></p>
+      <div class="grid" style="text-align:center;margin:25px 0">
+        <div class="card"><h3>TWK</h3><strong>${result.twk_score ?? 0}</strong></div>
+        <div class="card"><h3>TIU</h3><strong>${result.tiu_score ?? 0}</strong></div>
+        <div class="card"><h3>TKP</h3><strong>${result.tkp_score ?? 0}</strong></div>
+      </div>
+      <p>Soal terjawab: ${result.answered_count ?? 0}</p>
+      <p>Jawaban benar: ${result.correct_count ?? 0}</p>
+      <p>Status: ${safe(result.status)}</p>
+      <button class="primary" onclick="location.href='dashboard-peserta.html'">
+        Kembali ke Dashboard
+      </button>
+    </div>
+  `;
+}
+
+$("previousBtn").addEventListener("click",()=>{
+  if(currentIndex>0){
+    currentIndex--;
+    renderQuestion();
+  }
+});
+
+$("nextBtn").addEventListener("click",()=>{
+  if(currentIndex<questions.length-1){
+    currentIndex++;
+    renderQuestion();
+  }
+});
+
+$("markBtn").addEventListener("click",saveMark);
+$("submitBtn").addEventListener("click",()=>finishExam(false));
+
+initialize();
+</script>
+</body>
+</html>
