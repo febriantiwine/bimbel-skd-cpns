@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login Peserta | Bimbel SKD CPNS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:white;width:100%;max-width:420px;padding:34px;border-radius:18px;box-shadow:0 12px 40px #17233b12}
+.brand{text-align:center;margin-bottom:28px}
+.brand h1{font-size:24px;margin:0 0 8px;color:#173d72}
+.brand p{font-size:13px;color:#718096;margin:0}
+h2{font-size:22px;margin:0 0 8px}
+.desc{font-size:14px;color:#718096;margin:0 0 24px}
+label{display:block;font-size:13px;font-weight:600;margin:17px 0 7px}
+input{width:100%;padding:13px;border:1px solid #d9e0ea;border-radius:9px;font-size:14px;outline:none}
+input:focus{border-color:#2864ad;box-shadow:0 0 0 3px #2864ad15}
+button{width:100%;border:0;background:#174c87;color:white;padding:14px;border-radius:9px;font-size:15px;font-weight:bold;margin-top:24px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.message{display:none;padding:12px;border-radius:9px;font-size:13px;margin-top:16px;line-height:1.5}
+.error{background:#fff0f0;color:#b42318}
+.success{background:#eaf8ef;color:#16703b}
+.footer{text-align:center;font-size:13px;margin-top:24px;color:#718096}
+a{color:#17569a;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <h1>BIMBEL SKD CPNS</h1>
+    <p>Persiapkan dirimu menghadapi seleksi CPNS</p>
+  </div>
+
+  <h2>Selamat Datang!</h2>
+  <p class="desc">Silakan masuk ke akun peserta Anda.</p>
+
+  <form id="loginForm">
+    <label for="email">Alamat email</label>
+    <input id="email" type="email" placeholder="nama@email.com" required>
+
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="Masukkan password" required>
+
+    <button id="loginBtn" type="submit">MASUK</button>
+  </form>
+
+  <div id="message" class="message"></div>
+
+  <div class="footer">
+    Belum punya akun? <a href="daftar.html">Daftar sekarang</a>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://lmtpjxoayixkjdnjkfaz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_FRwbi574Di47K9hzyRDcDA_CbMxWHMN";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginBtn = document.getElementById("loginBtn");
+
+function showMessage(text,type){
+  message.textContent = text;
+  message.className = "message " + type;
+  message.style.display = "block";
+}
+
+form.addEventListener("submit",async function(e){
+  e.preventDefault();
+
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = "MEMERIKSA AKUN...";
+  message.style.display = "none";
+
+  try{
+    const {data,error} = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if(error) throw error;
+
+    showMessage("Login berhasil. Mengarahkan ke dashboard...", "success");
+
+    window.location.href = "dashboard-peserta.html";
+
+  }catch(error){
+    let text = error.message;
+
+    if(text.toLowerCase().includes("email not confirmed")){
+      text = "Email belum dikonfirmasi. Silakan periksa kotak masuk email Anda.";
+    }else if(text.toLowerCase().includes("invalid login credentials")){
+      text = "Email atau password salah. Silakan periksa kembali.";
+    }
+
+    showMessage(text,"error");
+    loginBtn.disabled = false;
+    loginBtn.textContent = "MASUK";
+  }
+});
+</script>
+</body>
+</html>
