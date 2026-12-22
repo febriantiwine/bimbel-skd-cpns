@@ -18,18 +18,23 @@ main{max-width:1100px;margin:30px auto;padding:0 20px}
 .welcome h1{margin:0 0 8px;font-size:25px}
 .welcome p{margin:5px 0;color:#dce9f8}
 .section{margin:30px 0}
-.section h2{font-size:20px;margin-bottom:15px}
+.section h2{font-size:20px;margin-bottom:8px}
+.section-intro{font-size:13px;color:#718096;margin:0 0 15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .card{background:white;border-radius:13px;padding:20px;box-shadow:0 5px 20px #17233b0b}
 .card h3{margin:0 0 10px;font-size:17px}
 .card p{font-size:13px;color:#68778c;line-height:1.6}
 .primary{background:#174c87;color:white}
-.secondary{background:#e8eef6;color:#174c87}
 .status{display:inline-block;padding:6px 10px;background:#e6f7ed;color:#16703b;border-radius:20px;font-size:12px;font-weight:bold}
 .empty{color:#718096;background:white;padding:20px;border-radius:12px;font-size:14px}
 .notice{padding:14px;background:#fff5df;color:#875b10;border-radius:10px;font-size:13px;margin-bottom:18px}
 .loading{text-align:center;padding:40px;color:#718096}
 .small{font-size:12px;color:#718096}
+.rank-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #edf0f5}
+.rank-number{font-weight:bold;min-width:30px;color:#174c87}
+.rank-name{font-weight:bold;font-size:14px}
+.rank-score{font-weight:bold;color:#174c87;white-space:nowrap}
+.score-detail{font-size:11px;color:#718096;margin-top:5px}
 @media(max-width:600px){header{padding:17px 20px}header h2{font-size:16px}.welcome h1{font-size:21px}}
 </style>
 </head>
@@ -55,6 +60,12 @@ main{max-width:1100px;margin:30px auto;padding:0 20px}
     <section class="section">
       <h2>Paket Try Out Saya</h2>
       <div id="examList" class="grid"></div>
+    </section>
+
+    <section class="section">
+      <h2>🏆 Leaderboard Try Out</h2>
+      <p class="section-intro">Peringkat dihitung berdasarkan nilai percobaan pertama setiap peserta.</p>
+      <div id="leaderboardList" class="grid"></div>
     </section>
 
     <section class="section">
@@ -86,12 +97,6 @@ function safe(text){
   }[c]));
 }
 
-function rupiah(n){
-  return new Intl.NumberFormat("id-ID",{
-    style:"currency",currency:"IDR",maximumFractionDigits:0
-  }).format(n || 0);
-}
-
 function empty(text){
   return `<div class="empty">${safe(text)}</div>`;
 }
@@ -121,7 +126,7 @@ async function loadDashboard(){
 
     document.getElementById("emailPeserta").textContent = user.email || "";
 
-    // Hak akses produk
+    // Mengambil akses produk peserta
     const {data:access,error:accessError} = await db
       .from("tryout_product_access")
       .select("product_id,access_type,exam_id,recording_id,starts_at,expires_at")
@@ -134,7 +139,7 @@ async function loadDashboard(){
       (!a.expires_at || new Date(a.expires_at) > new Date())
     );
 
-    // Daftar paket TO yang telah diterbitkan
+    // Mengambil daftar ujian yang diterbitkan
     const {data:exams,error:examError} = await db
       .from("tryout_exams")
       .select("id,title,description,duration_minutes,question_count,access_type")
@@ -150,6 +155,7 @@ async function loadDashboard(){
       )
     );
 
+    // Menampilkan paket ujian
     document.getElementById("examList").innerHTML =
       allowedExams.length
       ? allowedExams.map(exam=>`
@@ -163,7 +169,64 @@ async function loadDashboard(){
       `).join("")
       : empty("Belum ada paket TO yang dapat diakses.");
 
-    // Daftar rekaman
+    // LEADERBOARD: HANYA PERCOBAAN PERTAMA
+    const leaderboardContainer = document.getElementById("leaderboardList");
+
+    if(!allowedExams.length){
+      leaderboardContainer.innerHTML = empty("Belum ada leaderboard yang tersedia.");
+    }else{
+      const leaderboardResults = await Promise.all(
+        allowedExams.map(async exam=>{
+          const {data,error} = await db.rpc(
+            "get_tryout_leaderboard",
+            {p_exam_id:exam.id}
+          );
+          return {exam,data,error};
+        })
+      );
+
+      leaderboardContainer.innerHTML = leaderboardResults.map(result=>{
+        if(result.error){
+          console.error("Leaderboard error:",result.error);
+          return `
+            <div class="card">
+              <h3>${safe(result.exam.title)}</h3>
+              <p>Leaderboard belum dapat dimuat.</p>
+            </div>
+          `;
+        }
+
+        const rows = result.data || [];
+
+        return `
+          <div class="card">
+            <h3>${safe(result.exam.title)}</h3>
+            ${
+              rows.length
+              ? rows.map(person=>`
+                <div class="rank-row">
+                  <div style="display:flex;gap:10px;align-items:flex-start">
+                    <span class="rank-number">#${person.rank_position}</span>
+                    <div>
+                      <div class="rank-name">${safe(person.participant_name)}</div>
+                      <div class="score-detail">
+                        TWK ${person.twk_score} ·
+                        TIU ${person.tiu_score} ·
+                        TKP ${person.tkp_score}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="rank-score">${person.total_score}</span>
+                </div>
+              `).join("")
+              : `<p class="small">Belum ada peserta yang menyelesaikan percobaan pertama.</p>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Mengambil rekaman Zoom
     const {data:recordings,error:recordingError} = await db
       .from("tryout_recordings")
       .select("id,title,description,video_url")
@@ -189,7 +252,7 @@ async function loadDashboard(){
       `).join("")
       : empty("Belum ada rekaman Zoom yang dapat diakses.");
 
-    // Riwayat ujian
+    // Riwayat ujian peserta
     const {data:attempts,error:attemptError} = await db
       .from("tryout_attempts")
       .select("id,exam_id,status,started_at,submitted_at,total_score,twk_score,tiu_score,tkp_score")
@@ -227,7 +290,7 @@ async function loadDashboard(){
   }
 }
 
-async function startExam(examId){
+function startExam(examId){
   window.location.href="ujian.html?exam_id="+encodeURIComponent(examId);
 }
 
