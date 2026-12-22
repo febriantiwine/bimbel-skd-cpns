@@ -98,49 +98,9 @@ nav a:hover { color:var(--gold); }
 }
 
 .hero-content { max-width:650px; position:relative; z-index:2; }
-.hero-visual {
-  position:absolute;
-  right:0;
-  top:50%;
-  bottom:auto;
-  transform:translateY(-50%);
-  width:min(74vw,1120px);
-  height:auto;
-  z-index:1;
-  display:block;
-  pointer-events:none;
-  overflow:visible;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0,0,0,.15) 15%, #000 31%),
-    linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0,0,0,.15) 15%, #000 31%),
-    linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
-  mask-composite: intersect;
-}
-.hero-visual img {
-  display:block;
-  width:100%;
-  height:auto;
-  object-fit:contain;
-  object-position:center center;
-  filter:drop-shadow(0 16px 26px rgba(0,0,0,.10));
-}
-@media(max-width:850px) {
-  .hero { padding:75px 0 320px; }
-  .hero-visual {
-    width:min(100%,760px);
-    top:auto;
-    bottom:0;
-    right:0;
-    transform:none;
-    opacity:1;
-    -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 17%, #000 93%, transparent 100%);
-    mask-image:linear-gradient(to bottom, transparent 0%, #000 17%, #000 93%, transparent 100%);
-  }
-  .hero-content { max-width:720px; }
-}
+.hero-visual { position:absolute; right:2%; top:50%; transform:translateY(-50%); width:min(43%,520px); z-index:1; }
+.hero-visual img { display:block; width:100%; height:auto; filter:drop-shadow(0 22px 35px rgba(0,0,0,.2)); }
+@media(max-width:850px) { .hero-visual { opacity:.22; right:-10%; width:65%; } .hero-content { max-width:720px; } }
 
 .eyebrow {
   display:inline-block;
@@ -471,7 +431,7 @@ footer {
 
 <section class="hero" id="beranda">
   <div class="container">
-    <div class="hero-visual" aria-hidden="true"><img src="assets/hero-skd-sparkle.webp" alt=""></div>
+    <div class="hero-visual" aria-hidden="true"><img src="assets/hero-skd.svg" alt=""></div>
     <div class="hero-content">
       <div class="eyebrow">PLATFORM PEMBELAJARAN SKD CPNS</div>
       <h1>Persiapan Lebih Terarah,<br><span>Raih Peluang Menjadi ASN.</span></h1>
@@ -541,7 +501,7 @@ footer {
           <li><span class="check">✓</span> Pengukuran hasil latihan</li>
           <li><span class="check">✓</span> Evaluasi kemampuan</li>
         </ul>
-        <a href="mailto:admin@bimbel-skd-cpns.com?subject=Informasi%20Paket%20Try%20Out" class="product-button">Informasi Program</a>
+        <a href="katalog-tryout.html" class="product-button">Lihat Pilihan Paket Try Out</a>
       </article>
 
       <article class="product-card featured">
@@ -619,248 +579,6 @@ footer {
     <br><a href="admin.html" style="color:#aebbd0;text-decoration:none;display:inline-block;margin-top:12px">Area Admin</a>
   </div>
 </footer>
-
-<!-- CUSTOMER SERVICE BIMBEL SKD -->
-<style>
-#skd-chat-button {
-  position:fixed; right:22px; bottom:22px; z-index:99999;
-  background:#d9ad59; color:#101d38; border:0;
-  border-radius:50px; padding:15px 21px;
-  font-weight:800; font-size:14px; cursor:pointer;
-  box-shadow:0 6px 25px #0003;
-}
-#skd-chat-box {
-  display:none; position:fixed; right:22px; bottom:85px;
-  width:min(360px,calc(100vw - 28px)); height:490px;
-  max-height:calc(100dvh - 115px); z-index:99999;
-  background:#fff; border-radius:17px; overflow:hidden;
-  box-shadow:0 12px 45px #0003;
-  font-family:Arial,sans-serif; flex-direction:column;
-}
-#skd-chat-header {
-  background:#101d38; color:white; padding:17px;
-  display:flex; justify-content:space-between; align-items:center;
-}
-#skd-chat-header small {color:#d9ad59;display:block;margin-top:3px}
-#skd-chat-close {
-  background:none;border:0;color:white;font-size:24px;cursor:pointer;
-}
-#skd-chat-messages {
-  flex:1; overflow-y:auto; padding:15px;
-  background:#f7f8fb; display:flex; flex-direction:column; gap:10px;
-}
-.skd-msg {
-  max-width:85%; padding:11px 13px; border-radius:12px;
-  font-size:13px; line-height:1.5; overflow-wrap:anywhere;
-}
-.skd-bot {background:white;color:#25334a;align-self:flex-start;border:1px solid #e7eaf0}
-.skd-user {background:#193b70;color:white;align-self:flex-end}
-#skd-chat-form {
-  padding:12px; border-top:1px solid #eee;
-  display:flex; gap:8px; background:white;
-}
-#skd-chat-input {
-  flex:1; min-width:0; border:1px solid #ddd;
-  border-radius:9px; padding:11px; font-size:14px;
-}
-#skd-chat-send {
-  background:#d9ad59;color:#101d38;border:0;
-  border-radius:9px;padding:0 15px;font-weight:bold;cursor:pointer;
-}
-#skd-chat-start {
-  padding:15px; background:white; display:flex;
-  flex-direction:column; gap:9px;
-}
-#skd-chat-start input {
-  padding:11px;border:1px solid #ddd;border-radius:8px;font-size:14px;
-}
-#skd-chat-start button {
-  padding:12px;background:#193b70;color:white;
-  border:0;border-radius:8px;font-weight:bold;cursor:pointer;
-}
-#skd-chat-note {font-size:11px;color:#888;text-align:center}
-@media(max-width:480px) {
-  #skd-chat-button {right:14px;bottom:14px}
-  #skd-chat-box {right:10px;bottom:75px;width:calc(100vw - 20px)}
-}
-</style>
-
-<button id="skd-chat-button" type="button">💬 CS Bimbel SKD</button>
-
-<div id="skd-chat-box">
-  <div id="skd-chat-header">
-    <div>
-      <strong>Customer Service</strong>
-      <small>Premium SKD CPNS</small>
-    </div>
-    <button id="skd-chat-close" type="button" aria-label="Tutup">×</button>
-  </div>
-
-  <div id="skd-chat-start">
-    <strong>Selamat datang!</strong>
-    <span style="font-size:13px;color:#68758a">Silakan isi nama untuk memulai percakapan.</span>
-    <input id="skd-chat-name" placeholder="Nama kamu" maxlength="100">
-    <input id="skd-chat-email" type="email" placeholder="Email (opsional)">
-    <input id="skd-chat-first" placeholder="Tulis pertanyaanmu..." maxlength="3000">
-    <button id="skd-chat-begin" type="button">Mulai Percakapan</button>
-    <div id="skd-chat-note">Layanan bantuan Bimbel SKD CPNS</div>
-  </div>
-
-  <div id="skd-chat-messages" style="display:none"></div>
-
-  <form id="skd-chat-form" style="display:none">
-    <input id="skd-chat-input" placeholder="Tulis pesan..." maxlength="3000" autocomplete="off">
-    <button id="skd-chat-send" type="submit">Kirim</button>
-  </form>
-</div>
-
-<script>
-(() => {
-  const API = "https://lmtpjxoayixkjdnjkfaz.supabase.co/functions/v1/cs-chat";
-  const KEY = "sb_publishable_FRwbi574Di47K9hzyRDcDA_CbMxWHMN";
-  const STORAGE = "skd_cs_session_v1";
-
-  const box = document.getElementById("skd-chat-box");
-  const messages = document.getElementById("skd-chat-messages");
-  const startForm = document.getElementById("skd-chat-start");
-  const chatForm = document.getElementById("skd-chat-form");
-  const input = document.getElementById("skd-chat-input");
-
-  let session = null;
-  try {
-    session = JSON.parse(localStorage.getItem(STORAGE) || "null");
-  } catch (_) {
-    session = null;
-  }
-
-  function addMessage(text, sender) {
-    const item = document.createElement("div");
-    item.className = "skd-msg " + (sender === "visitor" ? "skd-user" : "skd-bot");
-    item.textContent = text;
-    messages.appendChild(item);
-    messages.scrollTop = messages.scrollHeight;
-  }
-
-  function showConversation() {
-    startForm.style.display = "none";
-    messages.style.display = "flex";
-    chatForm.style.display = "flex";
-  }
-
-  async function request(data) {
-    const response = await fetch(API, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": KEY,
-        "Authorization": "Bearer " + KEY
-      },
-      body: JSON.stringify(data)
-    });
-
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Gagal menghubungi CS.");
-    return result;
-  }
-
-  document.getElementById("skd-chat-button").onclick = () => {
-    box.style.display = "flex";
-  };
-
-  document.getElementById("skd-chat-close").onclick = () => {
-    box.style.display = "none";
-  };
-
-  async function restoreSession() {
-    if (!session?.conversation_id || !session?.visitor_token) return;
-
-    try {
-      const result = await request({
-        action: "send",
-        conversation_id: session.conversation_id,
-        visitor_token: session.visitor_token,
-        message: " "
-      });
-
-      // Sesi lama diverifikasi melalui token.
-      // Pesan kosong ditolak oleh backend, sehingga sesi dipulihkan
-      // hanya jika ada mekanisme riwayat yang disediakan.
-      return false;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  document.getElementById("skd-chat-begin").onclick = async () => {
-    const name = document.getElementById("skd-chat-name").value.trim();
-    const email = document.getElementById("skd-chat-email").value.trim();
-    const first = document.getElementById("skd-chat-first").value.trim();
-    const button = document.getElementById("skd-chat-begin");
-
-    if (!name || !first) {
-      alert("Nama dan pertanyaan wajib diisi.");
-      return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Mengirim...";
-
-    try {
-      const result = await request({
-        action: "start",
-        visitor_name: name,
-        visitor_email: email,
-        message: first
-      });
-
-      session = {
-        conversation_id: result.conversation_id,
-        visitor_token: result.visitor_token
-      };
-
-      localStorage.setItem(STORAGE, JSON.stringify(session));
-
-      showConversation();
-      addMessage(first, "visitor");
-      addMessage(result.answer, "bot");
-    } catch (error) {
-      alert(error.message);
-    } finally {
-      button.disabled = false;
-      button.textContent = "Mulai Percakapan";
-    }
-  };
-
-  chatForm.onsubmit = async (event) => {
-    event.preventDefault();
-
-    const message = input.value.trim();
-    if (!message || !session) return;
-
-    input.value = "";
-    addMessage(message, "visitor");
-
-    const sendButton = document.getElementById("skd-chat-send");
-    sendButton.disabled = true;
-
-    try {
-      const result = await request({
-        action: "send",
-        conversation_id: session.conversation_id,
-        visitor_token: session.visitor_token,
-        message
-      });
-      addMessage(result.answer, "bot");
-    } catch (error) {
-      addMessage("Pesan belum berhasil dikirim. Silakan coba lagi.", "bot");
-      console.error(error);
-    } finally {
-      sendButton.disabled = false;
-    }
-  };
-})();
-</script>
-<!-- AKHIR CUSTOMER SERVICE BIMBEL SKD -->
 
 </body>
 </html>
