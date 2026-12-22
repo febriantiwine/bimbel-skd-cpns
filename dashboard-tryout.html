@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Try Out | Bimbel SKD CPNS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#14213d;--gold:#e2b75b;--bg:#f3f5f9;--ink:#18243b;--muted:#667085;--line:#e4e8ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:22px max(18px,calc((100% - 1180px)/2))}
+header h1{margin:0 0 5px;font-size:23px}header p{margin:0;color:#d8deea;font-size:13px}
+main{max-width:1180px;margin:24px auto;padding:0 16px 50px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:16px}.stat b{font-size:26px;display:block;margin-top:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+button{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}.primary{background:var(--navy);color:white}.gold{background:var(--gold);color:#211a0b}.light{background:#edf0f5;color:#26334e}.danger{background:#fee4e2;color:#b42318}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cfd6e2;border-radius:8px;font:inherit;background:white}
+textarea{min-height:100px;resize:vertical}label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+.field{min-width:180px;flex:1}h2{font-size:19px;margin:0 0 14px}h3{font-size:16px;margin:16px 0 8px}
+.notice{padding:11px 13px;border-radius:8px;background:#f1f3f7;margin-top:12px;white-space:pre-wrap;font-size:14px}
+.error{background:#fee4e2;color:#912018}.success{background:#dcfae6;color:#05603a}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}th{background:#f8f9fc}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.small{font-size:12px}
+@media(max-width:600px){main{margin-top:14px}.panel{padding:15px}}
+</style></head>
+<body>
+<header><h1>Dashboard Try Out SKD CPNS</h1><p>Pengelolaan paket, bank soal, admin, dan akses peserta</p></header>
+<main>
+<section class="panel" id="loginPanel">
+<h2>Login Admin</h2>
+<form id="loginForm">
+<label>Email</label><input id="email" type="email" required autocomplete="username">
+<label>Password</label><input id="password" type="password" required autocomplete="current-password">
+<p><button class="primary" id="loginBtn">Masuk</button></p>
+</form><div id="loginMsg" class="notice hidden"></div>
+</section>
+<section id="app" class="hidden">
+<div class="panel row" style="justify-content:space-between">
+<div><b id="who"></b><div class="muted" id="role"></div></div>
+<div class="row"><button class="light" id="reloadBtn">Muat ulang</button><button class="danger" id="logoutBtn">Keluar</button></div>
+</div>
+<nav>
+<button class="primary tab" data-tab="overview">Ringkasan</button>
+<button class="light tab" data-tab="exams">Kelola TO</button>
+<button class="light tab" data-tab="questions">Bank Soal</button>
+<button class="light tab super" data-tab="admins">Admin TO</button>
+<button class="light tab super" data-tab="products">Produk</button>
+</nav>
+<div id="message" class="notice hidden"></div>
+<section class="panel page" id="page-overview">
+<h2>Ringkasan</h2><div class="grid">
+<div class="stat">Jumlah paket TO<b id="countExams">-</b></div>
+<div class="stat">Jumlah soal<b id="countQuestions">-</b></div>
+<div class="stat">Akun admin TO<b id="countAdmins">-</b></div>
+</div>
+<p class="muted">Gunakan menu Kelola TO untuk membuat paket, lalu Bank Soal untuk memasukkan pertanyaan.</p>
+</section>
+<section class="panel page hidden" id="page-exams">
+<h2>Kelola Paket TO</h2>
+<div id="examCreate" class="super">
+<div class="grid">
+<div><label>Nama paket</label><input id="examTitle" placeholder="Contoh: Try Out SKD 1"></div>
+<div><label>Tipe akses</label><select id="examAccess"><option value="premium">Premium</option><option value="free">Gratis</option></select></div>
+<div><label>Durasi (menit)</label><input id="examDuration" type="number" value="100" min="1"></div>
+<div><label>Jumlah soal</label><input id="examCount" type="number" value="110" min="1"></div>
+</div>
+<label>Deskripsi</label><textarea id="examDescription" placeholder="Keterangan paket TO"></textarea>
+<p><button class="primary" id="createExamBtn">Buat paket TO</button></p>
+</div>
+<h3>Daftar paket</h3><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Akses</th><th>Durasi</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="examRows"></tbody></table></div>
+</section>
+<section class="panel page hidden" id="page-questions">
+<h2>Bank Soal</h2>
+<label>Pilih paket TO</label><select id="questionExam"></select>
+<div class="row" style="margin:14px 0">
+<button class="primary" id="manualToggle">+ Input soal manual</button>
+<button class="gold" id="excelToggle">Impor dari Excel</button>
+<a href="template-bank-soal-tryout.xlsx" download>Unduh template Excel</a>
+</div>
+<div id="manualBox" class="hidden">
+<h3>Form input soal</h3>
+<div class="grid">
+<div><label>Bagian</label><select id="section"><option>TWK</option><option>TIU</option><option>TKP</option></select></div>
+<div><label>Nomor urut</label><input id="questionOrder" type="number" min="1" placeholder="Contoh: 1"></div>
+</div>
+<label>Pertanyaan</label><textarea id="questionText"></textarea>
+<div class="grid">
+<div><label>Opsi A</label><textarea id="optA"></textarea></div><div><label>Opsi B</label><textarea id="optB"></textarea></div>
+<div><label>Opsi C</label><textarea id="optC"></textarea></div><div><label>Opsi D</label><textarea id="optD"></textarea></div>
+<div><label>Opsi E</label><textarea id="optE"></textarea></div>
+</div>
+<div id="keyBox"><label>Kunci jawaban (TWK/TIU)</label><select id="correct"><option value="">Pilih kunci</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
+<div id="scoreBox" class="hidden"><b>Skor setiap opsi TKP</b><div class="grid">
+<div><label>Skor A</label><input id="scoreA" type="number" min="1" max="5" value="5"></div><div><label>Skor B</label><input id="scoreB" type="number" min="1" max="5" value="4"></div><div><label>Skor C</label><input id="scoreC" type="number" min="1" max="5" value="3"></div><div><label>Skor D</label><input id="scoreD" type="number" min="1" max="5" value="2"></div><div><label>Skor E</label><input id="scoreE" type="number" min="1" max="5" value="1"></div>
+</div></div>
+<label>Pembahasan</label><textarea id="explanation"></textarea>
+<p><button class="primary" id="saveQuestionBtn">Simpan soal</button></p>
+</div>
+<div id="excelBox" class="hidden">
+<h3>Impor banyak soal dari Excel</h3>
+<p class="muted">Gunakan template yang disediakan. Satu baris Excel berisi satu soal. Kolom tidak boleh diubah.</p>
+<label>File Excel (.xlsx)</label><input id="excelFile" type="file" accept=".xlsx,.xls">
+<p><button class="gold" id="importBtn">Periksa dan impor soal</button></p>
+<div id="importPreview" class="notice hidden"></div>
+</div>
+<h3>Daftar soal dalam TO terpilih</h3><div class="tablewrap"><table><thead><tr><th>No.</th><th>Bagian</th><th>Pertanyaan</th><th>Kunci/Skor</th><th>Tindakan</th></tr></thead><tbody id="questionRows"></tbody></table></div>
+</section>
+<section class="panel page hidden" id="page-admins">
+<h2>Penugasan Admin TO</h2>
+<p class="muted">Masukkan User ID akun yang sudah terdaftar/login di Supabase Auth. Penugasan hanya berlaku untuk TO yang dipilih.</p>
+<div class="grid"><div><label>Paket TO</label><select id="assignExam"></select></div><div><label>User ID admin</label><input id="assignUser" placeholder="UUID dari Supabase Auth"></div></div>
+<p><button class="primary" id="assignBtn">Tugaskan admin</button></p>
+<div class="tablewrap"><table><thead><tr><th>Paket TO</th><th>User ID</th><th>Tindakan</th></tr></thead><tbody id="assignmentRows"></tbody></table></div>
+</section>
+<section class="panel page hidden" id="page-products">
+<h2>Katalog Produk</h2><p class="muted">Harga dan jenis produk awal. Perubahan harga di sini hanya mengubah katalog Try Out; belum otomatis mengubah tabel products pada website checkout lama.</p>
+<div class="tablewrap"><table><thead><tr><th>Produk</th><th>Jenis</th><th>Harga</th><th>Masa berlaku</th></tr></thead><tbody id="productRows"></tbody></table></div>
+</section>
+</section>
+</main>
+<script>
+const SUPABASE_URL="https://lmtpjxoayixkjdnjkfaz.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_FRwbi574Di47K9hzyRDcDA_CbMxWHMN";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null,isSuper=false,exams=[],selectedExam=null;
+function showMsg(s,type=""){const el=$("message");el.textContent=s;el.className="notice "+type}
+function localMsg(id,s,type=""){const el=$(id);el.textContent=s;el.className="notice "+type}
+function safeText(v){return String(v??"")}
+function money(v){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(v||0)}
+async function checkRole(user){
+ const {data,error}=await db.rpc("is_tryout_super_admin");if(error)throw error;
+ isSuper=!!data;
+ if(!isSuper){const {data:a,error:e}=await db.from("tryout_admin_assignments").select("id").eq("user_id",user.id).limit(1);if(e)throw e;if(!a?.length)throw Error("Akun ini belum ditugaskan sebagai Admin TO.");}
+}
+async function openApp(user){
+ try{currentUser=user;await checkRole(user);$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=user.email||"Admin";$("role").textContent=isSuper?"Super Admin":"Admin TO (akses terbatas)";
+ document.querySelectorAll(".super").forEach(x=>x.classList.toggle("hidden",!isSuper));await loadAll();
+ }catch(e){await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("app").classList.add("hidden");localMsg("loginMsg",e.message,"error")}
+}
+async function loadAll(){
+ const {data,error}=await db.from("tryout_exams").select("*").order("created_at",{ascending:false});if(error)throw error;exams=data||[];
+ $("countExams").textContent=exams.length;
+ const {count:qcount,error:qe}=await db.from("tryout_questions").select("*",{count:"exact",head:true});$("countQuestions").textContent=qe?"-":qcount;
+ const {count:acount,error:ae}=await db.from("tryout_admin_assignments").select("*",{count:"exact",head:true});$("countAdmins").textContent=ae?"-":acount;
+ renderExams();fillExamSelects();await loadQuestions();if(isSuper){await loadAssignments();await loadProducts()}
+}
+function fillExamSelects(){
+ ["questionExam","assignExam"].forEach(id=>{const el=$(id);if(!el)return;el.replaceChildren();exams.forEach(e=>{const o=document.createElement("option");o.value=e.id;o.textContent=e.title;el.append(o)})});
+ if($("questionExam").value)selectedExam=$("questionExam").value;else selectedExam=exams[0]?.id||null;
+ $("questionExam").value=selectedExam||"";
+}
+function renderExams(){
+ const body=$("examRows");body.replaceChildren();
+ exams.forEach(e=>{const tr=document.createElement("tr");[e.title,e.access_type==="free"?"Gratis":"Premium",e.duration_minutes+" menit",e.is_published?"Terbit":"Draft"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});
+ const td=document.createElement("td"),wrap=document.createElement("div");wrap.className="actions";
+ if(isSuper){const b=document.createElement("button");b.className=e.is_published?"light":"gold";b.textContent=e.is_published?"Jadikan draft":"Terbitkan";b.onclick=()=>togglePublish(e);wrap.append(b)}
+ td.append(wrap);tr.append(td);body.append(tr)});
+}
+async function togglePublish(e){const {error}=await db.from("tryout_exams").update({is_published:!e.is_published}).eq("id",e.id);if(error){showMsg(error.message,"error");return}showMsg("Status paket diperbarui.","success");await loadAll()}
+$("createExamBtn").onclick=async()=>{
+ const title=$("examTitle").value.trim();if(!title){showMsg("Nama paket wajib diisi.","error");return}
+ const {error}=await db.from("tryout_exams").insert({title,description:$("examDescription").value.trim(),access_type:$("examAccess").value,duration_minutes:Number($("examDuration").value),question_count:Number($("examCount").value),created_by:currentUser.id});
+ if(error){showMsg("Gagal membuat TO: "+error.message,"error");return}
+ $("examTitle").value="";$("examDescription").value="";showMsg("Paket TO berhasil dibuat.","success");await loadAll()
+};
+async function loadQuestions(){
+ const id=$("questionExam").value||selectedExam;const body=$("questionRows");body.replaceChildren();if(!id)return;
+ const {data,error}=await db.from("tryout_questions").select("id,section,question_order,question_text,correct_option,options").eq("exam_id",id).order("question_order");
+ if(error){showMsg("Gagal memuat soal: "+error.message,"error");return}
+ (data||[]).forEach(q=>{const tr=document.createElement("tr");[q.question_order,q.section,q.question_text,q.section==="TKP"?(q.options||[]).map(o=>o.key+":"+o.score).join(", "):q.correct_option].forEach(v=>{const td=document.createElement("td");td.textContent=safeText(v);tr.append(td)});
+ const td=document.createElement("td");if(isSuper||true){const b=document.createElement("button");b.className="danger";b.textContent="Hapus";b.onclick=async()=>{if(!confirm("Hapus soal ini?"))return;const {error}=await db.from("tryout_questions").delete().eq("id",q.id);if(error)showMsg(error.message,"error");else{showMsg("Soal dihapus.","success");await loadQuestions()}};td.append(b)}tr.append(td);body.append(tr)})
+}
+$("questionExam").onchange=async()=>{selectedExam=$("questionExam").value;await loadQuestions()};
+$("section").onchange=()=>{const tkp=$("section").value==="TKP";$("keyBox").classList.toggle("hidden",tkp);$("scoreBox").classList.toggle("hidden",!tkp)};
+$("manualToggle").onclick=()=>{$("manualBox").classList.toggle("hidden");$("excelBox").classList.add("hidden")};
+$("excelToggle").onclick=()=>{$("excelBox").classList.toggle("hidden");$("manualBox").classList.add("hidden")};
+function getOptionsFromForm(){
+ const keys=["A","B","C","D","E"];return keys.map((k,i)=>{const text=$("opt"+k).value.trim();const obj={key:k,text};if($("section").value==="TKP")obj.score=Number($("score"+k).value);return obj})
+}
+$("saveQuestionBtn").onclick=async()=>{
+ const examId=$("questionExam").value,section=$("section").value,order=Number($("questionOrder").value),question=$("questionText").value.trim(),options=getOptionsFromForm();
+ if(!examId||!order||!question||options.some(o=>!o.text)){showMsg("Pilih TO, nomor urut, pertanyaan, dan lengkapi semua opsi.","error");return}
+ const correct=section==="TKP"?null:$("correct").value;if(section!=="TKP"&&!correct){showMsg("Pilih kunci jawaban.","error");return}
+ const {error}=await db.from("tryout_questions").insert({exam_id:examId,section,question_order:order,question_text:question,options,correct_option:correct,explanation:$("explanation").value.trim()});
+ if(error){showMsg("Gagal menyimpan soal: "+error.message,"error");return}
+ showMsg("Soal berhasil disimpan.","success");["questionOrder","questionText","optA","optB","optC","optD","optE","explanation"].forEach(id=>$(id).value="");await loadQuestions()
+};
+$("importBtn").onclick=async()=>{
+ const file=$("excelFile").files[0],examId=$("questionExam").value;if(!file||!examId){localMsg("importPreview","Pilih TO dan file Excel terlebih dahulu.","error");return}
+ try{
+ const data=await file.arrayBuffer(),book=XLSX.read(data,{type:"array"}),sheet=book.Sheets["Bank Soal"];if(!sheet)throw Error('Sheet "Bank Soal" tidak ditemukan.');
+ const rows=XLSX.utils.sheet_to_json(sheet,{defval:""}).filter(r=>String(r.pertanyaan||"").trim());
+ if(!rows.length)throw Error("Tidak ada baris soal yang dapat dibaca.");
+ const payload=rows.map((r,i)=>{
+ const section=String(r.bagian||"").trim().toUpperCase();if(!["TWK","TIU","TKP"].includes(section))throw Error("Baris "+(i+2)+": bagian harus TWK/TIU/TKP.");
+ const keys=["A","B","C","D","E"],options=keys.map(k=>{const obj={key:k,text:String(r["opsi_"+k]||"").trim()};if(section==="TKP")obj.score=Number(r["skor_"+k]);return obj});
+ if(!String(r.pertanyaan).trim()||options.some(o=>!o.text))throw Error("Baris "+(i+2)+": pertanyaan dan lima opsi wajib diisi.");
+ if(section==="TKP"&&options.some(o=>!Number.isFinite(o.score)||o.score<1||o.score>5))throw Error("Baris "+(i+2)+": skor TKP harus 1 sampai 5.");
+ const correct=section==="TKP"?null:String(r.kunci||"").trim().toUpperCase();if(section!=="TKP"&&!keys.includes(correct))throw Error("Baris "+(i+2)+": kunci TWK/TIU harus A-E.");
+ return {exam_id:examId,section,question_order:Number(r.nomor)||i+1,question_text:String(r.pertanyaan).trim(),options,correct_option:correct,explanation:String(r.pembahasan||"").trim()}
+ });
+ const {data:existing,error:readErr}=await db.from("tryout_questions").select("question_order").eq("exam_id",examId);if(readErr)throw readErr;
+ const used=new Set((existing||[]).map(x=>x.question_order));const dup=payload.find(x=>used.has(x.question_order));if(dup)throw Error("Nomor soal "+dup.question_order+" sudah ada di paket ini. Periksa nomor urut Excel.");
+ const {error}=await db.from("tryout_questions").insert(payload);if(error)throw error;
+ localMsg("importPreview",payload.length+" soal berhasil diimpor ke paket TO terpilih.","success");await loadQuestions();
+ }catch(e){localMsg("importPreview","Impor dibatalkan: "+e.message,"error")}
+};
+async function loadAssignments(){
+ const {data,error}=await db.from("tryout_admin_assignments").select("id,exam_id,user_id");if(error){showMsg(error.message,"error");return}
+ const body=$("assignmentRows");body.replaceChildren();(data||[]).forEach(a=>{const tr=document.createElement("tr");const exam=exams.find(e=>e.id===a.exam_id);[exam?.title||a.exam_id,a.user_id].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});const td=document.createElement("td"),b=document.createElement("button");b.className="danger";b.textContent="Cabut";b.onclick=async()=>{if(!confirm("Cabut penugasan admin ini?"))return;const {error}=await db.from("tryout_admin_assignments").delete().eq("id",a.id);if(error)showMsg(error.message,"error");else await loadAssignments()};td.append(b);tr.append(td);body.append(tr)})
+}
+$("assignBtn").onclick=async()=>{
+ const exam_id=$("assignExam").value,user_id=$("assignUser").value.trim();if(!exam_id||!user_id){showMsg("Pilih TO dan masukkan User ID.","error");return}
+ const {error}=await db.from("tryout_admin_assignments").insert({exam_id,user_id,assigned_by:currentUser.id,can_manage_questions:true});if(error){showMsg("Gagal menugaskan admin: "+error.message,"error");return}
+ $("assignUser").value="";showMsg("Admin berhasil ditugaskan.","success");await loadAssignments()
+};
+async function loadProducts(){
+ const {data,error}=await db.from("tryout_products").select("product_name,product_type,price_idr,duration_days").order("price_idr",{ascending:false});if(error){showMsg(error.message,"error");return}
+ const body=$("productRows");body.replaceChildren();(data||[]).forEach(p=>{const tr=document.createElement("tr");[p.product_name,p.product_type,money(p.price_idr),p.duration_days==null?"Selamanya":p.duration_days+" hari"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});body.append(tr)})
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));$("page-"+b.dataset.tab).classList.remove("hidden");document.querySelectorAll(".tab").forEach(x=>{x.className="light tab"+(x.classList.contains("super")?" super":"")});b.className="primary tab"+(b.classList.contains("super")?" super":"")});
+$("reloadBtn").onclick=()=>loadAll().catch(e=>showMsg(e.message,"error"));
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginBtn").disabled=true;const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){localMsg("loginMsg",error.message,"error");return}await openApp(data.user)};
+db.auth.getSession().then(({data})=>{if(data.session?.user)openApp(data.session.user)});
+</script></body></html>
