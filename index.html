@@ -623,16 +623,16 @@ footer {
 <!-- CUSTOMER SERVICE BIMBEL SKD -->
 <style>
 #skd-chat-button {
-  position:fixed; right:22px; bottom:22px; z-index:99999;
+  position:fixed; right:22px; bottom:107px; z-index:2147483646;
   background:#d9ad59; color:#101d38; border:0;
   border-radius:50px; padding:15px 21px;
   font-weight:800; font-size:14px; cursor:pointer;
   box-shadow:0 6px 25px #0003;
 }
 #skd-chat-box {
-  display:none; position:fixed; right:22px; bottom:85px;
+  display:none; position:fixed; right:22px; bottom:170px;
   width:min(360px,calc(100vw - 28px)); height:490px;
-  max-height:calc(100dvh - 115px); z-index:99999;
+  max-height:calc(100dvh - 200px); z-index:2147483646;
   background:#fff; border-radius:17px; overflow:hidden;
   box-shadow:0 12px 45px #0003;
   font-family:Arial,sans-serif; flex-direction:column;
@@ -680,8 +680,12 @@ footer {
 }
 #skd-chat-note {font-size:11px;color:#888;text-align:center}
 @media(max-width:480px) {
-  #skd-chat-button {right:14px;bottom:14px}
-  #skd-chat-box {right:10px;bottom:75px;width:calc(100vw - 20px)}
+  #skd-chat-button {right:14px;bottom:99px}
+  #skd-chat-box {right:10px;bottom:160px;width:calc(100vw - 20px)}
+}
+/* Layar pendek (mis. HP mendatar): jendela chat tetap di posisi semula agar tidak terpotong */
+@media(max-height:600px) {
+  #skd-chat-box {bottom:85px;max-height:calc(100dvh - 115px)}
 }
 </style>
 
