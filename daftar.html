@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daftar Peserta | Bimbel SKD CPNS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:white;width:100%;max-width:440px;padding:34px;border-radius:18px;box-shadow:0 12px 40px #17233b12}
+.brand{text-align:center;margin-bottom:26px}
+.brand h1{font-size:24px;margin:0 0 8px;color:#173d72}
+.brand p{font-size:13px;color:#718096;margin:0}
+h2{font-size:21px;margin:0 0 7px}
+.desc{font-size:14px;color:#718096;margin:0 0 24px}
+label{display:block;font-size:13px;font-weight:600;margin:15px 0 7px}
+input{width:100%;padding:13px;border:1px solid #d9e0ea;border-radius:9px;font-size:14px;outline:none}
+input:focus{border-color:#2864ad;box-shadow:0 0 0 3px #2864ad15}
+button{width:100%;border:0;background:#174c87;color:white;padding:14px;border-radius:9px;font-size:15px;font-weight:bold;margin-top:23px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.message{display:none;padding:12px;border-radius:9px;font-size:13px;margin-top:16px;line-height:1.5}
+.error{background:#fff0f0;color:#b42318}
+.success{background:#eaf8ef;color:#16703b}
+.footer{text-align:center;font-size:13px;margin-top:22px;color:#718096}
+a{color:#17569a;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <h1>BIMBEL SKD CPNS</h1>
+    <p>Persiapkan dirimu menghadapi seleksi CPNS</p>
+  </div>
+
+  <h2>Buat Akun Peserta</h2>
+  <p class="desc">Daftarkan akun untuk mengakses layanan Bimbel SKD CPNS.</p>
+
+  <form id="registerForm">
+    <label for="nama">Nama lengkap</label>
+    <input id="nama" type="text" placeholder="Masukkan nama lengkap" required maxlength="120">
+
+    <label for="email">Alamat email</label>
+    <input id="email" type="email" placeholder="nama@email.com" required>
+
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="Minimal 8 karakter" required minlength="8">
+
+    <label for="konfirmasi">Konfirmasi password</label>
+    <input id="konfirmasi" type="password" placeholder="Ulangi password" required minlength="8">
+
+    <button id="submitBtn" type="submit">DAFTAR SEKARANG</button>
+  </form>
+
+  <div id="message" class="message"></div>
+
+  <div class="footer">
+    Sudah punya akun? <a href="login.html">Masuk di sini</a>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://lmtpjxoayixkjdnjkfaz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_FRwbi574Di47K9hzyRDcDA_CbMxWHMN";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+function showMessage(text,type){
+  message.textContent = text;
+  message.className = "message " + type;
+  message.style.display = "block";
+}
+
+form.addEventListener("submit",async function(e){
+  e.preventDefault();
+
+  const nama = document.getElementById("nama").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+  const konfirmasi = document.getElementById("konfirmasi").value;
+
+  if(nama.length < 3){
+    showMessage("Nama lengkap minimal 3 karakter.","error");
+    return;
+  }
+
+  if(password.length < 8){
+    showMessage("Password minimal 8 karakter.","error");
+    return;
+  }
+
+  if(password !== konfirmasi){
+    showMessage("Konfirmasi password tidak sama.","error");
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "SEDANG MENDAFTARKAN...";
+  message.style.display = "none";
+
+  try{
+    const {data,error} = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options:{
+        data:{full_name:nama},
+        emailRedirectTo: window.location.origin + "/login.html"
+      }
+    });
+
+    if(error) throw error;
+
+    if(data.user){
+      const {error:profileError} = await supabaseClient
+        .from("tryout_profiles")
+        .upsert({
+          user_id:data.user.id,
+          full_name:nama,
+          updated_at:new Date().toISOString()
+        },{onConflict:"user_id"});
+
+      if(profileError){
+        console.error("Penyimpanan profil:",profileError);
+      }
+    }
+
+    form.reset();
+
+    if(data.session){
+      showMessage(
+        "Pendaftaran berhasil. Silakan masuk menggunakan email dan password Anda.",
+        "success"
+      );
+    }else{
+      showMessage(
+        "Pendaftaran berhasil. Silakan periksa email untuk konfirmasi akun sebelum login.",
+        "success"
+      );
+    }
+
+  }catch(error){
+    showMessage("Pendaftaran gagal: " + error.message,"error");
+  }finally{
+    submitBtn.disabled = false;
+    submitBtn.textContent = "DAFTAR SEKARANG";
+  }
+});
+</script>
+</body>
+</html>
