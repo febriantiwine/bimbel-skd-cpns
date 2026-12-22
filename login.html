@@ -35,7 +35,7 @@ a{color:#17569a;text-decoration:none;font-weight:bold}
   </div>
 
   <h2>Selamat Datang!</h2>
-  <p class="desc">Silakan masuk ke akun peserta Anda.</p>
+  <p class="desc">Masuk menggunakan email dan password yang telah didaftarkan.</p>
 
   <form id="loginForm">
     <label for="email">Alamat email</label>
@@ -91,12 +91,27 @@ form.addEventListener("submit",async function(e){
 
     if(error) throw error;
 
-    showMessage("Login berhasil. Mengarahkan ke dashboard...", "success");
+    // Periksa transaksi dan klaim akses yang sudah dibayar
+    const {data:accessData,error:accessError} =
+      await supabaseClient.rpc("claim_paid_tryout_access");
+
+    if(accessError){
+      console.error("Pemeriksaan akses:",accessError);
+      showMessage(
+        "Login berhasil, tetapi pemeriksaan pembayaran belum berhasil. Silakan hubungi admin.",
+        "error"
+      );
+      loginBtn.disabled = false;
+      loginBtn.textContent = "MASUK";
+      return;
+    }
+
+    showMessage("Login berhasil. Menyiapkan dashboard peserta...","success");
 
     window.location.href = "dashboard-peserta.html";
 
   }catch(error){
-    let text = error.message;
+    let text = error.message || "Terjadi kesalahan.";
 
     if(text.toLowerCase().includes("email not confirmed")){
       text = "Email belum dikonfirmasi. Silakan periksa kotak masuk email Anda.";
